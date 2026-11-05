@@ -1,5 +1,7 @@
 # A Lean 4 Formalization of *An Invitation to q-Series*
 
+*Formalized by [Formally Correct](https://formallycorrect.com/work/q-series), which formalizes mathematics and theoretical computer science papers in Lean 4.*
+
 A machine-checked formalization, in Lean 4 + Mathlib, of the chapter-main theorems of
 Hei-Chi Chan's *An Invitation to q-Series: From Jacobi's Triple Product to Ramanujan's
 "Most Beautiful Identity"* (World Scientific, 2011) — from the definition of a partition
