@@ -225,7 +225,8 @@ private lemma norm_lt_one_of_mem_emetric_unit_ball {q : ℂ}
     ‖q‖ < 1 := by
   have h1 : (1 : ENNReal) = ENNReal.ofReal 1 := by simp
   have h_ball : q ∈ Metric.ball (0 : ℂ) 1 := by
-    rw [h1, Metric.emetric_ball] at hq
+    dsimp [EMetric.ball] at hq
+    rw [h1, Metric.eball_ofReal] at hq
     exact hq
   have hdist : dist q (0 : ℂ) < 1 := Metric.mem_ball.mp h_ball
   rwa [dist_zero_right] at hdist
@@ -288,7 +289,8 @@ private theorem hasFPowerSeriesAt_euler_fifth :
     have hz5_met : z ^ 5 ∈ Metric.ball (0 : ℂ) 1 := by
       simpa [Metric.mem_ball, dist_zero_right] using hz5_norm
     have h1 : (1 : ENNReal) = ENNReal.ofReal 1 := by simp
-    rw [h1, Metric.emetric_ball]
+    dsimp [EMetric.ball]
+    rw [h1, Metric.eball_ofReal]
     exact hz5_met
   have hsum0 := hasFPowerSeriesOnBall_eulerPentagonalInfiniteProduct.hasSum hz5_mem
   have hsum1 :
@@ -310,7 +312,8 @@ private lemma analyticAt_euler_of_norm_lt_one {z : ℂ} (hz : ‖z‖ < 1) :
     simpa [Metric.mem_ball, dist_zero_right] using hz
   have hzmem : z ∈ EMetric.ball (0 : ℂ) (1 : ENNReal) := by
     have h1 : (1 : ENNReal) = ENNReal.ofReal 1 := by simp
-    rw [h1, Metric.emetric_ball]
+    dsimp [EMetric.ball]
+    rw [h1, Metric.eball_ofReal]
     exact hzmet
   exact hasFPowerSeriesOnBall_eulerPentagonalInfiniteProduct.analyticAt_of_mem hzmem
 
@@ -744,11 +747,11 @@ theorem most_beautiful_identity_analytic
   have hRlt : (R : ℝ) < 1 := by
     change (‖q‖ + 1) / 2 < 1
     nlinarith [hq]
-  have hqmem : q ∈ EMetric.ball (0 : ℂ) (R : ENNReal) := by
+  have hqmem : q ∈ Metric.eball (0 : ℂ) (R : ENNReal) := by
     have hqmet : q ∈ Metric.ball (0 : ℂ) (R : ℝ) := by
       simpa [Metric.mem_ball, dist_zero_right] using hqR
     have hRenn : (R : ENNReal) = ENNReal.ofReal (R : ℝ) := by simp
-    rw [hRenn, Metric.emetric_ball]
+    rw [hRenn, Metric.eball_ofReal]
     exact hqmet
   have hseries :=
     (hasFPowerSeriesOnBall_mbiEtaQuotient_lhs R hRpos hRlt).hasSum hqmem
