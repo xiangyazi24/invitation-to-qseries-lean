@@ -69,13 +69,13 @@ noncomputable def eisensteinDiscriminantRHS : ℚ⟦X⟧ :=
     eisensteinE2PS.coeff 0 = 1 := by
   unfold eisensteinE2PS
   rw [map_sub, PowerSeries.coeff_one, PowerSeries.coeff_C_mul]
-  simp
+  simp [coeff_zero_divisorSigmaPS]
 
 @[simp] theorem coeff_zero_eisensteinE4PS :
     eisensteinE4PS.coeff 0 = 1 := by
   unfold eisensteinE4PS
   rw [map_add, PowerSeries.coeff_one, PowerSeries.coeff_C_mul]
-  simp
+  simp [coeff_zero_divisorSigmaPS]
 
 @[simp] theorem coeff_one_eisensteinE4PS :
     eisensteinE4PS.coeff 1 = 240 := by
@@ -87,7 +87,7 @@ noncomputable def eisensteinDiscriminantRHS : ℚ⟦X⟧ :=
     eisensteinE6PS.coeff 0 = 1 := by
   unfold eisensteinE6PS
   rw [map_sub, PowerSeries.coeff_one, PowerSeries.coeff_C_mul]
-  simp
+  simp [coeff_zero_divisorSigmaPS]
 
 @[simp] theorem coeff_one_eisensteinE6PS :
     eisensteinE6PS.coeff 1 = -504 := by
@@ -98,7 +98,7 @@ noncomputable def eisensteinDiscriminantRHS : ℚ⟦X⟧ :=
 theorem coeff_one_mul (f g : ℚ⟦X⟧) :
     (f * g).coeff 1 = f.coeff 0 * g.coeff 1 + f.coeff 1 * g.coeff 0 := by
   rw [PowerSeries.coeff_mul]
-  rw [show (Finset.antidiagonal 1 : Finset (Nat × Nat)) = {(0, 1), (1, 0)} from rfl]
+  rw [show (Finset.HasAntidiagonal.antidiagonal 1 : Finset (Nat × Nat)) = {(0, 1), (1, 0)} from rfl]
   simp
 
 theorem coeff_zero_mul (f g : ℚ⟦X⟧) :
@@ -227,14 +227,14 @@ theorem eq_zero_of_theta_eq_mul_coeff_zero_one {A f : ℚ⟦X⟧}
       have hc : (thetaOp f).coeff n = (A * f).coeff n := by
         simpa using congrArg (fun s : ℚ⟦X⟧ => s.coeff n) hf
       rw [coeff_thetaOp, PowerSeries.coeff_mul] at hc
-      have hmem : (0, n) ∈ Finset.antidiagonal n := by
+      have hmem : (0, n) ∈ Finset.HasAntidiagonal.antidiagonal n := by
         simp
       have hsum :
-          (∑ ij ∈ Finset.antidiagonal n, A.coeff ij.1 * f.coeff ij.2) =
+          (∑ ij ∈ Finset.HasAntidiagonal.antidiagonal n, A.coeff ij.1 * f.coeff ij.2) =
             A.coeff 0 * f.coeff n := by
         refine Finset.sum_eq_single (0, n) ?_ ?_
         · rintro ⟨i, j⟩ hij hijne
-          have hijsum : i + j = n := Finset.mem_antidiagonal.mp hij
+          have hijsum : i + j = n := Finset.HasAntidiagonal.mem_antidiagonal.mp hij
           have hi_ne_zero : i ≠ 0 := by
             intro hi
             subst i
@@ -315,10 +315,10 @@ theorem eq_zero_of_theta_eq_mul_coeff_zero {C f : ℚ⟦X⟧}
         simpa using congrArg (fun s : ℚ⟦X⟧ => s.coeff n) hf
       rw [coeff_thetaOp, PowerSeries.coeff_mul] at hc
       have hsum :
-          (∑ ij ∈ Finset.antidiagonal n, C.coeff ij.1 * f.coeff ij.2) = 0 := by
+          (∑ ij ∈ Finset.HasAntidiagonal.antidiagonal n, C.coeff ij.1 * f.coeff ij.2) = 0 := by
         refine Finset.sum_eq_zero ?_
         intro ij hij
-        have hijsum : ij.1 + ij.2 = n := Finset.mem_antidiagonal.mp hij
+        have hijsum : ij.1 + ij.2 = n := Finset.HasAntidiagonal.mem_antidiagonal.mp hij
         by_cases hjn : ij.2 = n
         · have hi0 : ij.1 = 0 := by omega
           rw [hi0, hC0, zero_mul]
@@ -349,7 +349,7 @@ def eisensteinE6CoeffZ (n : Nat) : Int :=
 
 /-- Additive Cauchy convolution of two integer coefficient functions. -/
 def convCoeffZ (a b : Nat → Int) (n : Nat) : Int :=
-  ∑ ij ∈ Finset.antidiagonal n, a ij.1 * b ij.2
+  ∑ ij ∈ Finset.HasAntidiagonal.antidiagonal n, a ij.1 * b ij.2
 
 /-- Coefficient residual for `3 theta(E4) = E2 * E4 - E6`. -/
 def ramanujanThetaE4ResidualCoeffZ (n : Nat) : Int :=
@@ -980,30 +980,30 @@ theorem convCoeffZ_eisensteinE2CoeffZ_left (a : Nat → Int) (n : Nat) :
       norm_num [sigmaPowZ, Nat.divisorSum]
     · simp [hi]
   calc
-    (∑ ij ∈ Finset.antidiagonal n, eisensteinE2CoeffZ ij.1 * a ij.2)
-        = ∑ ij ∈ Finset.antidiagonal n,
+    (∑ ij ∈ Finset.HasAntidiagonal.antidiagonal n, eisensteinE2CoeffZ ij.1 * a ij.2)
+        = ∑ ij ∈ Finset.HasAntidiagonal.antidiagonal n,
             (((if ij.1 = 0 then 1 else 0) - 24 * sigmaPowZ 1 ij.1) *
               a ij.2) := by
             apply Finset.sum_congr rfl
             intro ij _
             rw [hcoeff]
-    _ = (∑ ij ∈ Finset.antidiagonal n,
+    _ = (∑ ij ∈ Finset.HasAntidiagonal.antidiagonal n,
             (if ij.1 = 0 then 1 else 0 : Int) * a ij.2) -
-          24 * ∑ ij ∈ Finset.antidiagonal n, sigmaPowZ 1 ij.1 * a ij.2 := by
+          24 * ∑ ij ∈ Finset.HasAntidiagonal.antidiagonal n, sigmaPowZ 1 ij.1 * a ij.2 := by
             simp_rw [sub_mul, mul_assoc]
             rw [Finset.sum_sub_distrib, Finset.mul_sum]
-    _ = a n - 24 * ∑ ij ∈ Finset.antidiagonal n,
+    _ = a n - 24 * ∑ ij ∈ Finset.HasAntidiagonal.antidiagonal n,
           sigmaPowZ 1 ij.1 * a ij.2 := by
             have hdelta :
-                (∑ ij ∈ Finset.antidiagonal n,
+                (∑ ij ∈ Finset.HasAntidiagonal.antidiagonal n,
                     (if ij.1 = 0 then 1 else 0 : Int) * a ij.2) = a n := by
               calc
-                (∑ ij ∈ Finset.antidiagonal n,
+                (∑ ij ∈ Finset.HasAntidiagonal.antidiagonal n,
                     (if ij.1 = 0 then 1 else 0 : Int) * a ij.2)
                     = (if (0 : Nat) = 0 then 1 else 0 : Int) * a n := by
                         refine Finset.sum_eq_single (0, n) ?_ ?_
                         · rintro ⟨i, j⟩ hij hne
-                          have hijsum : i + j = n := Finset.mem_antidiagonal.mp hij
+                          have hijsum : i + j = n := Finset.HasAntidiagonal.mem_antidiagonal.mp hij
                           by_cases hi : i = 0
                           · subst i
                             have hj : j = n := by omega
@@ -1580,10 +1580,10 @@ theorem ramanujanThetaResidual_coeff_zero_through_of_check
   constructor
   · have hc := coeff_ramanujanThetaE4Residual n
     rw [hpair.1] at hc
-    simpa using hc
+    exact hc
   · have hc := coeff_ramanujanThetaE6Residual n
     rw [hpair.2] at hc
-    simpa using hc
+    exact hc
 
 theorem ramanujanThetaResidual_coeff_zero_through_ten
     (n : Nat) (hn : n ≤ 10) :

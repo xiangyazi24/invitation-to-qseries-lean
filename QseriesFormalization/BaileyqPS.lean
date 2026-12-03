@@ -610,7 +610,7 @@ theorem Word_eq_Wbs (a q ρ₁ ρ₂ : R) (n k j : Nat)
     rw [show 2 * j + 1 + d = (2 * j + d) + 1 from by omega, qPoch_succ]
   rw [hP, hQ]
   have hPm1' : qPochhammer q d ≠ 0 := by
-    simpa only using hPm1
+    simpa only [Nat.add_sub_cancel] using hPm1
   have hQk1j' : qPoch (a * q) q (2 * j + d) ≠ 0 := by
     simpa only [show j + d + j = 2 * j + d by omega] using hQk1j
   have hAjk1' : (1 : R) - a * q * q ^ (2 * j + d) ≠ 0 := by

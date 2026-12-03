@@ -132,7 +132,7 @@ theorem rrGTermPS_coeff_eq_zero (n k : ℕ) (hk : k < n * n) :
   rw [PowerSeries.coeff_mul]
   apply Finset.sum_eq_zero
   intro ⟨i, j⟩ hij
-  rw [Finset.mem_antidiagonal] at hij
+  rw [Finset.HasAntidiagonal.mem_antidiagonal] at hij
   have hi : i < n * n := by omega
   rw [PowerSeries.coeff_X_pow, if_neg (by omega)]
   simp
