@@ -14182,7 +14182,9 @@ theorem M_preserves_BaileyPair_one (q : R) (α β : Nat → R)
   rw [hpair0, hpair1]
   simp only [BaileyBeta_at_one_eq, Finset.sum_range_succ, Finset.sum_range_zero, zero_add,
     qPochhammer, mul_one, one_mul]
+  try simp only [Nat.reduceSub, Nat.reduceMul, Nat.reduceAdd, Nat.sub_self, Nat.sub_zero, qPochhammer_zero, gaussianBinom_zero_right]
   field_simp [hq1, hq2]
+  try simp only [Nat.reduceSub, Nat.reduceMul, Nat.reduceAdd, Nat.sub_self, Nat.sub_zero, qPochhammer_zero, gaussianBinom_zero_right]
   ring
 
 set_option maxHeartbeats 3200000 in
@@ -14200,7 +14202,9 @@ theorem M_preserves_BaileyPair_two (q : R) (α β : Nat → R)
   rw [hpair0, hpair1, hpair2]
   simp only [BaileyBeta_at_one_eq, Finset.sum_range_succ, Finset.sum_range_zero, zero_add,
     qPochhammer, mul_one, one_mul]
+  try simp only [Nat.reduceSub, Nat.reduceMul, Nat.reduceAdd, Nat.sub_self, Nat.sub_zero, qPochhammer_zero, gaussianBinom_zero_right]
   field_simp [hq1, hq2, hq3, hq4]
+  try simp only [Nat.reduceSub, Nat.reduceMul, Nat.reduceAdd, Nat.sub_self, Nat.sub_zero, qPochhammer_zero, gaussianBinom_zero_right]
   ring
 
 -- M_preserves_BaileyPair (general n): proof structure clear from Lemma 9.1 + double-sum swap,
@@ -14783,7 +14787,10 @@ theorem finiteRRRHS_zero (q : R) (hq : (1 : R) - q ≠ 0) :
     finiteRRRHS q 0 = 1 := by
   simp only [finiteRRRHS, Finset.sum_range_succ, Finset.sum_range_zero, zero_add,
     gaussianBinom, qPochhammer, pow_zero, mul_one, one_mul, Nat.zero_mul]
-  field_simp [hq]; ring
+  try simp only [Nat.reduceSub, Nat.reduceMul, Nat.reduceAdd, Nat.sub_self, Nat.sub_zero, qPochhammer_zero, gaussianBinom_zero_right]
+  field_simp [hq]
+  try simp only [Nat.reduceSub, Nat.reduceMul, Nat.reduceAdd, Nat.sub_self, Nat.sub_zero, qPochhammer_zero, gaussianBinom_zero_right]
+  ring
 
 set_option maxHeartbeats 800000 in
 /-- Concrete evaluation: finiteRRRHS at n=1. Matches finiteRRLHS_one. -/

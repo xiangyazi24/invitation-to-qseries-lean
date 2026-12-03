@@ -282,7 +282,7 @@ private theorem qPochhammer_norm_uniform (q : ℂ) (hq : ‖q‖ < 1) :
   have hpos : ∀ n : ℕ, 0 < ‖qPochhammer q n‖ := fun n =>
     norm_pos_iff.mpr (qPochhammer_ne_zero_of_norm_lt_one q hq n)
   set S := Finset.range (N₀ + 1) with hS
-  have hSne : S.Nonempty := Finset.nonempty_range_succ
+  have hSne : S.Nonempty := Finset.nonempty_range_add_one
   set m := S.inf' hSne (fun n => ‖qPochhammer q n‖) with hm
   set M := S.sup' hSne (fun n => ‖qPochhammer q n‖) with hMdef
   have hm_pos : 0 < m := by

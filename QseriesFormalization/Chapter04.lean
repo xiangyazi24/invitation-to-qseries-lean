@@ -3339,6 +3339,7 @@ theorem tendsto_qPoch_mul_quintupleFiniteJTPCombinedMonomialPairTerm
   · ext N
     rw [quintupleFiniteJTPCombinedMonomialPairTerm]
     ring
+  · congr 1
 
 /-- Fixed monomial pair partials converge to the corresponding bilateral RHS pair partial. -/
 theorem tendsto_qPoch_mul_quintupleFiniteJTPCombinedMonomialPairPartial
@@ -3375,6 +3376,7 @@ theorem tendsto_qPoch_mul_quintupleFiniteJTPCombinedMonomialSymmetricPartial
   · ext N
     rw [quintupleFiniteJTPCombinedMonomialSymmetricPartial]
     ring_nf
+  · congr 1
 
 /-- The weighted Laurent difference combines into a single inclusive `natSum`. -/
 theorem quintupleFiniteJTPWeightedSum_sub_eq_combined

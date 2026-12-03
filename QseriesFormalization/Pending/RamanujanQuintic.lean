@@ -280,6 +280,11 @@ theorem prod_scaleX_qPochFinitePS_fifth_collapse {R : Type*}
 
 /-! ## The concrete fifth cyclotomic field over `ℚ` -/
 
+instance quinticNeZero : NeZero ((5 : ℕ) : ℚ) := ⟨by norm_num⟩
+
+instance quinticIsCyclotomic : IsCyclotomicExtension {5} ℚ (CyclotomicField 5 ℚ) :=
+  CyclotomicField.isCyclotomicExtension 5 ℚ
+
 noncomputable abbrev QuinticCyclotomicField : Type :=
   CyclotomicField 5 ℚ
 

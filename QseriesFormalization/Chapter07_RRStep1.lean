@@ -482,7 +482,7 @@ private lemma schurRHSz_floor (q : ℂ) (n : ℕ) :
   rw [gBz_schurBottom_eq_floor]
 
 /-- Common reindex range (wide enough for `N`, `N+1`, `N+2`). -/
-private def bigJ (N : ℕ) : Finset ℤ :=
+private noncomputable def bigJ (N : ℕ) : Finset ℤ :=
   Finset.Icc (-(N : ℤ) - 3) ((N : ℤ) + 3)
 
 /-- Left out-of-range terms vanish (`schurB` exceeds `n`). -/

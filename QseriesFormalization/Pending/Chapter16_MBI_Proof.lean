@@ -130,7 +130,7 @@ theorem isRes5_natCast_mul {R : Type*} [CommRing R] (c r : ℕ) {φ : R⟦X⟧}
   rw [PowerSeries.coeff_mul]
   apply Finset.sum_eq_zero
   rintro ⟨i, j⟩ hij
-  rw [Finset.mem_antidiagonal] at hij
+  rw [Finset.HasAntidiagonal.mem_antidiagonal] at hij
   by_cases hi : i = 0
   · subst hi
     have hj : j = n := by omega
@@ -149,7 +149,7 @@ theorem isRes5_mul {R : Type*} [CommRing R] {r s : ℕ} {φ ψ : R⟦X⟧}
   rw [PowerSeries.coeff_mul]
   apply Finset.sum_eq_zero
   rintro ⟨i, j⟩ hij
-  rw [Finset.mem_antidiagonal] at hij
+  rw [Finset.HasAntidiagonal.mem_antidiagonal] at hij
   by_cases hi : i % 5 = r
   · by_cases hj : j % 5 = s
     · exfalso
@@ -1388,7 +1388,7 @@ theorem section5_four_mul_right_of_isRes5_zero_rat
   · rw [if_pos hn]
     apply Finset.sum_congr rfl
     rintro ⟨i, j⟩ hij
-    rw [Finset.mem_antidiagonal] at hij
+    rw [Finset.HasAntidiagonal.mem_antidiagonal] at hij
     by_cases hj : j % 5 = 0
     · have hi : i % 5 = 4 := by omega
       rw [coeff_section5, if_pos hi]
@@ -1397,7 +1397,7 @@ theorem section5_four_mul_right_of_isRes5_zero_rat
     symm
     apply Finset.sum_eq_zero
     rintro ⟨i, j⟩ hij
-    rw [Finset.mem_antidiagonal] at hij
+    rw [Finset.HasAntidiagonal.mem_antidiagonal] at hij
     by_cases hj : j % 5 = 0
     · have hi : i % 5 ≠ 4 := by
         intro hi
@@ -2407,10 +2407,10 @@ theorem compressed_E5_zero_bridge_theta_iff :
 theorem compressed_E5_zero_bridge_theta_of_coeff
     (hcoeff :
       ∀ n : ℕ,
-        (∑ ij ∈ Finset.antidiagonal n,
+        (∑ ij ∈ Finset.HasAntidiagonal.antidiagonal n,
           (qPochInfPS ℚ).coeff (5 * ij.1) *
             (pentagonal014SeriesPS ℚ).coeff ij.2) =
-        (∑ ij ∈ Finset.antidiagonal n,
+        (∑ ij ∈ Finset.HasAntidiagonal.antidiagonal n,
           (if 5 ∣ ij.1 then (qPochInfPS ℚ).coeff (ij.1 / 5) else 0) *
             (pentagonal023SeriesPS ℚ).coeff ij.2)) :
       compressedSection5 ℚ 0 (qPochInfPS ℚ) * pentagonal014SeriesPS ℚ =
@@ -2615,10 +2615,10 @@ the `ℚ` JTP keystone has rewritten the product factors to theta series. -/
 theorem most_beautiful_identity_of_compressed_theta_coeffs
     (hE0_coeff :
       ∀ n : ℕ,
-        (∑ ij ∈ Finset.antidiagonal n,
+        (∑ ij ∈ Finset.HasAntidiagonal.antidiagonal n,
           (qPochInfPS ℚ).coeff (5 * ij.1) *
             (pentagonal014SeriesPS ℚ).coeff ij.2) =
-        (∑ ij ∈ Finset.antidiagonal n,
+        (∑ ij ∈ Finset.HasAntidiagonal.antidiagonal n,
           (if 5 ∣ ij.1 then (qPochInfPS ℚ).coeff (ij.1 / 5) else 0) *
             (pentagonal023SeriesPS ℚ).coeff ij.2))
     (hprod_coeff :

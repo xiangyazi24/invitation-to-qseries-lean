@@ -121,7 +121,7 @@ def theta7Exp (c : ℤ) (k : ℤ) : ℕ :=
   (k * (7 * k - c) / 2).toNat
 
 /-- Coefficient of `X^n` in `∑ (-1)^k X^((7k²-ck)/2)`. -/
-def theta7Coeff (c : ℤ) (R : Type*) [CommRing R] (n : ℕ) : R :=
+noncomputable def theta7Coeff (c : ℤ) (R : Type*) [CommRing R] (n : ℕ) : R :=
   ∑ k ∈ Finset.Icc (-(n + 1 : ℤ)) (n + 1 : ℤ),
     if theta7Exp c k = n then negOnePowInt R k else 0
 
@@ -300,7 +300,7 @@ theorem hasSum_theta7Coeff_mul_pow {c : ℤ} (hc : ThetaCValid c) (q : ℂ) (hq 
       (theta7ThetaNat c q) := by
   unfold theta7ThetaNat
   have h := (summable_theta7ThetaTerm hc q hq).hasSum
-  convert h.tsum_fiberwise (theta7Exp c) using 1
+  convert h.tsum_fiberwise (theta7Exp c) using 1 <;> try rfl
   ext n
   exact (theta7_fiber_tsum_eq_coeff_mul_pow hc q n).symm
 
@@ -343,7 +343,7 @@ theorem hasFPowerSeriesOnBall_theta7ThetaNat {c : ℤ} (hc : ThetaCValid c) :
     have h2 : dist y (0 : ℂ) < 1 := Metric.mem_ball.mp h_ball
     rwa [dist_zero_right] at h2
   have h := hasSum_theta7Coeff_mul_pow hc y hy_norm
-  convert h using 1
+  convert h using 1 <;> try rfl
   funext n
   rw [theta7SeriesFMLS, FormalMultilinearSeries.ofScalars_apply_eq]
   rw [smul_eq_mul]
@@ -988,7 +988,7 @@ theorem hasFPowerSeriesOnBall_mod7ProductAnalytic_productCoeff_small
     rwa [dist_zero_right] at hdist
   have h := hasSum_mod7ProductPS_coeff_mul_pow_of_norm_lt_one_sixteenth
     a b y hy_norm ha hb
-  convert h using 1
+  convert h using 1 <;> try rfl
   funext n
   rw [mod7ProductCoeffFMLS, FormalMultilinearSeries.ofScalars_apply_eq]
   rw [smul_eq_mul]
@@ -1098,7 +1098,7 @@ theorem mod7ProductPS_eq_theta7SeriesPS_int_of_complex
       _ = theta7SeriesPS c ℂ := hcomplex
       _ = PowerSeries.map (Int.castRingHom ℂ) (theta7SeriesPS c ℤ) :=
           (map_theta7SeriesPS_int c ℂ).symm)
-  exact Int.cast_injective (by simpa [PowerSeries.coeff_map] using h)
+  exact (Int.cast_injective : Function.Injective ((↑) : ℤ → ℂ)) (by simpa [PowerSeries.coeff_map] using h)
 
 theorem mod7ProductPS_eq_theta7SeriesPS_rat_of_complex
     {a b : ℕ} {c : ℤ} (ha : 0 < a) (hb : 0 < b)

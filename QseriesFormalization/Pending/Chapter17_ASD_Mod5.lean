@@ -181,7 +181,7 @@ theorem coeff_qPochInfPS_pow_four_at_5n_plus_4_eq_zero (n : ℕ) :
   rw [h_pow4, PowerSeries.coeff_mul]
   apply Finset.sum_eq_zero
   rintro ⟨i, j⟩ hij
-  rw [Finset.mem_antidiagonal] at hij
+  rw [Finset.HasAntidiagonal.mem_antidiagonal] at hij
   have hmod : ((i % 5 + j % 5) % 5) = 4 := by
     calc
       (i % 5 + j % 5) % 5 = (i + j) % 5 := (Nat.add_mod i j 5).symm

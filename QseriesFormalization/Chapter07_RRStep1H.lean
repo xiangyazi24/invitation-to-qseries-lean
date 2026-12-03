@@ -370,7 +370,7 @@ private lemma schurRHSH_eq_sumTerm (q : ℂ) (N : ℕ) :
       ∑ j ∈ Finset.Icc (-(N : ℤ) - 1) ((N : ℤ) + 1), schurTermHZ' q N j := rfl
 
 /-- Common reindex range (wide enough for `N`, `N+1`, `N+2`). -/
-private def bigJH (N : ℕ) : Finset ℤ :=
+private noncomputable def bigJH (N : ℕ) : Finset ℤ :=
   Finset.Icc (-(N : ℤ) - 3) ((N : ℤ) + 3)
 
 private lemma schurTermHZ'_left_zero (q : ℂ) (n : ℕ) (j : ℤ)

@@ -286,7 +286,7 @@ theorem chan1015CoeffTerm_eq_indicator (m : ℕ) (k l r s : ℤ) :
     simp
 
 /-- The four-fold box used by `chan1015LHSCoeff`, as one `Finset` over `(ℤ×ℤ)×(ℤ×ℤ)`. -/
-def chan1015Box (N : ℕ) : Finset ((ℤ × ℤ) × (ℤ × ℤ)) :=
+noncomputable def chan1015Box (N : ℕ) : Finset ((ℤ × ℤ) × (ℤ × ℤ)) :=
   (Finset.Icc (-(squareWindow N : ℤ)) (squareWindow N) ×ˢ
       Finset.Icc (-(squareWindow N : ℤ)) (squareWindow N)) ×ˢ
     (Finset.Icc (-((N : ℤ) + 2)) ((N : ℤ) + 2) ×ˢ

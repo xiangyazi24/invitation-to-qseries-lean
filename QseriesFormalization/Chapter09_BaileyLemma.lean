@@ -211,11 +211,12 @@ private theorem lemma91_operator_inner_sum (x q : R) (n j : Nat)
         (qPochhammer q (n - j) * qPoch (x * q) q (n + j)) := by
   have hjn : j ≤ n := by simpa [Finset.mem_range, Nat.lt_succ_iff] using hj
   let e : Nat ↪ Nat := ⟨fun t => j + t, by intro a b h; exact Nat.add_left_cancel h⟩
+  have he : ∀ t, e t = j + t := fun _ => rfl
   have hfilter_eq :
       (range (n + 1)).filter (fun k => j ≤ k) =
         (range (n - j + 1)).map e := by
     ext k
-    simp [e, Finset.mem_filter, Finset.mem_range]
+    simp [he, Finset.mem_filter, Finset.mem_range]
     constructor
     · intro h
       refine ⟨k - j, ?_, ?_⟩
@@ -311,7 +312,7 @@ theorem theorem92 (x q : R) {α β : Nat → R}
     intro n
     exact theorem91 x q hxq hQ hpair n
   intro n
-  simpa [L2, D2] using
+  exact
     theorem91 x q (α := D x q α) (β := L x q β) hxq hQ hpair₁ n
 
 /-- Chan Theorem 9.1 at `x = 1`, component `n = 0`. -/
@@ -455,7 +456,7 @@ theorem fullBaileyTransform_L_comp_M_eq_M_comp_D (a q ρ₁ ρ₂ : R)
   have hpair : IsBaileyPairUpTo a q α (M a q α) n := by
     intro k _hk
     rfl
-  simpa [BaileyTransformL, M, BaileyTransformD] using
+  exact
     BaileyTransform_preserves_pair_general a q ρ₁ ρ₂ n hpair (hkernel n)
 
 /-- Full finite Bailey transform: if `(α, β)` is a Bailey pair, then the
@@ -470,7 +471,7 @@ theorem fullBaileyTransform_theorem91 (a q ρ₁ ρ₂ : R) {α β : Nat → R}
   have hpairUp : IsBaileyPairUpTo a q α β n := by
     intro k _hk
     exact hpair k
-  simpa [BaileyTransformL, M, BaileyTransformD] using
+  exact
     BaileyTransform_preserves_pair_general a q ρ₁ ρ₂ n hpairUp (hkernel n)
 
 /-- Full finite Bailey transform, packaged as preservation of the pair relation. -/
@@ -502,7 +503,7 @@ theorem fullBaileyTransform_theorem92 (a q ρ₁ ρ₂ : R) {α β : Nat → R}
       IsBaileyPairByM a q
         (BaileyTransformD a q ρ₁ ρ₂ α) (BaileyTransformL a q ρ₁ ρ₂ β) :=
     fullBaileyTransform_preserves_pair a q ρ₁ ρ₂ hkernel hpair
-  simpa [BaileyTransformL2, BaileyTransformD2] using
+  exact
     fullBaileyTransform_theorem91 a q ρ₁ ρ₂ hkernel hpair₁ n
 
 /-- The full finite Bailey transform, packaged as two-step preservation. -/

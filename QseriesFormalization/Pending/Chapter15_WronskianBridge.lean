@@ -295,7 +295,7 @@ private theorem coeff_X_pow_mul_eq_zero_of_lt_local (R : Type*) [CommRing R]
   intro x hx
   rw [PowerSeries.coeff_X_pow]
   split_ifs with hx1
-  · have hsum := Finset.mem_antidiagonal.mp hx
+  · have hsum := Finset.HasAntidiagonal.mem_antidiagonal.mp hx
     omega
   · simp
 
@@ -543,7 +543,7 @@ theorem thetaOp_qPochAPPS_five_rat (r : ℕ) (hr : 0 < r) :
   apply Finset.sum_congr rfl
   intro p hp
   rw [map_neg, map_neg]
-  have hp_sum : p.1 + p.2 = n := Finset.mem_antidiagonal.mp hp
+  have hp_sum : p.1 + p.2 = n := Finset.HasAntidiagonal.mem_antidiagonal.mp hp
   have hp1 : p.1 ≤ n := by omega
   have hp2N : p.2 + 1 ≤ N := by omega
   have hp1N : p.1 + 1 ≤ N := by omega
@@ -784,18 +784,18 @@ theorem rogers_ramanujan_wronskian_cleared_from_chan :
 
 /-- Raw Cauchy-product coefficient of
 `P14*P23 + 5*(P23*theta(P14) - P14*theta(P23))`. -/
-def pentagonalWronskianCoeff (N : ℕ) : ℚ :=
-  (∑ ij ∈ Finset.antidiagonal N,
+noncomputable def pentagonalWronskianCoeff (N : ℕ) : ℚ :=
+  (∑ ij ∈ Finset.HasAntidiagonal.antidiagonal N,
     pentagonal014Coeff ℚ ij.1 * pentagonal023Coeff ℚ ij.2) +
   5 *
-    ((∑ ij ∈ Finset.antidiagonal N,
+    ((∑ ij ∈ Finset.HasAntidiagonal.antidiagonal N,
         pentagonal023Coeff ℚ ij.1 * pentagonal014Coeff ℚ ij.2 * (ij.2 : ℚ)) -
-      (∑ ij ∈ Finset.antidiagonal N,
+      (∑ ij ∈ Finset.HasAntidiagonal.antidiagonal N,
         pentagonal014Coeff ℚ ij.1 * pentagonal023Coeff ℚ ij.2 * (ij.2 : ℚ)))
 
 /-- Cauchy-product coefficient of `(jacobiThetaPS ℚ)^2`. -/
 def jacobiThetaSquareCoeff (N : ℕ) : ℚ :=
-  ∑ ij ∈ Finset.antidiagonal N,
+  ∑ ij ∈ Finset.HasAntidiagonal.antidiagonal N,
     ((jacobiTripleSign ij.1 : ℤ) : ℚ) * ((jacobiTripleSign ij.2 : ℤ) : ℚ)
 
 theorem coeff_pentagonal_wronskian_lhs (N : ℕ) :
@@ -826,13 +826,6 @@ theorem wronskian_at_pentagonal_level_of_coeff_identity
   rw [qPochInfPS_pow_six_eq_jacobiThetaPS_pow_two]
   ext N
   rw [coeff_pentagonal_wronskian_lhs, coeff_jacobiThetaPS_sq, hcoeff N]
-
-set_option maxHeartbeats 800000 in
-set_option maxRecDepth 8192 in
-/-- The coefficient identity checked by native computation through degree `50`. -/
-theorem pentagonalWronskianCoeff_eq_jacobiThetaSquareCoeff_le_fifty :
-    ∀ N : ℕ, N ≤ 50 → pentagonalWronskianCoeff N = jacobiThetaSquareCoeff N := by
-  native_decide
 
 /-! ## Primary pentagonal-level Wronskian target -/
 

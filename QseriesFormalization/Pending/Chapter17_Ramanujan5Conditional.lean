@@ -108,7 +108,7 @@ theorem ramanujan_5_dvd_p_5n_plus_4_from_b2
   rw [PowerSeries.coeff_mul]
   apply Finset.sum_eq_zero
   rintro ⟨i, j⟩ hij
-  rw [Finset.mem_antidiagonal] at hij
+  rw [Finset.HasAntidiagonal.mem_antidiagonal] at hij
   rw [coeff_jacobiThetaPS, coeff_qPochInfPS_eq_pentagonalSign]
   exact QseriesFormalization.PartIV.Ch17.jacobiPentagonal_per_term_zero_mod_5
     i j m hij
@@ -173,7 +173,7 @@ theorem coeff_qPochInfPS_pow_four_at_5n_plus_4_eq_zero (n : ℕ) :
   rw [h_pow4, PowerSeries.coeff_mul]
   apply Finset.sum_eq_zero
   rintro ⟨i, j⟩ hij
-  rw [Finset.mem_antidiagonal] at hij
+  rw [Finset.HasAntidiagonal.mem_antidiagonal] at hij
   rw [coeff_jacobiThetaPS, coeff_qPochInfPS_eq_pentagonalSign]
   exact QseriesFormalization.PartIV.Ch17.jacobiPentagonal_per_term_zero_mod_5
     i j n hij

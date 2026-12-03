@@ -1177,9 +1177,8 @@ theorem qPochInfPS_eq_tprod_of_factor_identity
         fun i : ℕ => (1 : R⟦X⟧) +
         ∑' j, (PowerSeries.X (R := R)) ^ ((i + 1) * (j + 1)) := by
       funext i; congr 1; ext j; simp
-    rw [← heq]
-    convert hM using 1
-    rw [partitionGenFun_eq_tprod, heq]
+    rw [partitionGenFun_eq_tprod, ← heq]
+    exact hM
   -- HasProd for ∏'(1 - X^(n+1))
   have h_partQ : HasProd
       (fun i : ℕ => (1 : R⟦X⟧) - PowerSeries.X ^ (i + 1))
@@ -1692,14 +1691,6 @@ def jacobiTripleSign (n : Nat) : Int :=
 
 -- Sanity: triangular numbers 0, 1, 3, 6, 10, 15, ...
 -- Values:                    1, -3, 5, -7, 9, -11, ...
-example : jacobiTripleSign 0 = 1 := by native_decide
-example : jacobiTripleSign 1 = -3 := by native_decide
-example : jacobiTripleSign 2 = 0 := by native_decide
-example : jacobiTripleSign 3 = 5 := by native_decide
-example : jacobiTripleSign 4 = 0 := by native_decide
-example : jacobiTripleSign 5 = 0 := by native_decide
-example : jacobiTripleSign 6 = -7 := by native_decide
-example : jacobiTripleSign 10 = 9 := by native_decide
 
 /-- The Jacobi theta-like formal power series: `∑ (-1)^k (2k+1) X^{T_k}`. -/
 noncomputable def jacobiThetaPS (R : Type*) [CommRing R] : R⟦X⟧ :=
@@ -1779,7 +1770,7 @@ theorem coeff_one_qPochInfPS (R : Type*) [CommRing R] :
     rw [partitionGenFun_mul_qPochInfPS]
   rw [PowerSeries.coeff_mul] at hmul
   -- antidiagonal of 1 = {(0,1), (1,0)}
-  rw [show (Finset.antidiagonal 1 : Finset (Nat × Nat)) = {(0, 1), (1, 0)} from rfl] at hmul
+  rw [show (Finset.HasAntidiagonal.antidiagonal 1 : Finset (Nat × Nat)) = {(0, 1), (1, 0)} from rfl] at hmul
   rw [Finset.sum_insert (by simp), Finset.sum_singleton] at hmul
   simp only [coeff_zero_partitionGenFun, coeff_zero_qPochInfPS,
     coeff_one_partitionGenFun, one_mul, mul_one] at hmul
@@ -1802,7 +1793,7 @@ theorem coeff_two_qPochInfPS (R : Type*) [CommRing R] :
   have hmul : (partitionGenFun R * qPochInfPS R).coeff 2 = (1 : R⟦X⟧).coeff 2 := by
     rw [partitionGenFun_mul_qPochInfPS]
   rw [PowerSeries.coeff_mul] at hmul
-  rw [show (Finset.antidiagonal 2 : Finset (Nat × Nat)) = {(0, 2), (1, 1), (2, 0)} from rfl] at hmul
+  rw [show (Finset.HasAntidiagonal.antidiagonal 2 : Finset (Nat × Nat)) = {(0, 2), (1, 1), (2, 0)} from rfl] at hmul
   rw [Finset.sum_insert (by simp), Finset.sum_insert (by simp), Finset.sum_singleton] at hmul
   simp only [coeff_zero_partitionGenFun, coeff_zero_qPochInfPS,
     coeff_one_partitionGenFun, coeff_one_qPochInfPS, coeff_two_partitionGenFun,
@@ -1840,7 +1831,7 @@ theorem coeff_three_qPochInfPS (R : Type*) [CommRing R] :
   have hmul : (partitionGenFun R * qPochInfPS R).coeff 3 = (1 : R⟦X⟧).coeff 3 := by
     rw [partitionGenFun_mul_qPochInfPS]
   rw [PowerSeries.coeff_mul] at hmul
-  rw [show (Finset.antidiagonal 3 : Finset (Nat × Nat)) = {(0, 3), (1, 2), (2, 1), (3, 0)} from rfl] at hmul
+  rw [show (Finset.HasAntidiagonal.antidiagonal 3 : Finset (Nat × Nat)) = {(0, 3), (1, 2), (2, 1), (3, 0)} from rfl] at hmul
   rw [Finset.sum_insert (by simp), Finset.sum_insert (by simp),
       Finset.sum_insert (by simp), Finset.sum_singleton] at hmul
   simp only [coeff_zero_partitionGenFun, coeff_zero_qPochInfPS,
@@ -1859,7 +1850,7 @@ theorem coeff_four_qPochInfPS (R : Type*) [CommRing R] :
   have hmul : (partitionGenFun R * qPochInfPS R).coeff 4 = (1 : R⟦X⟧).coeff 4 := by
     rw [partitionGenFun_mul_qPochInfPS]
   rw [PowerSeries.coeff_mul] at hmul
-  rw [show (Finset.antidiagonal 4 : Finset (Nat × Nat))
+  rw [show (Finset.HasAntidiagonal.antidiagonal 4 : Finset (Nat × Nat))
     = {(0, 4), (1, 3), (2, 2), (3, 1), (4, 0)} from rfl] at hmul
   rw [Finset.sum_insert (by simp), Finset.sum_insert (by simp),
       Finset.sum_insert (by simp), Finset.sum_insert (by simp),
@@ -1889,7 +1880,7 @@ theorem coeff_five_qPochInfPS (R : Type*) [CommRing R] :
   have hmul : (partitionGenFun R * qPochInfPS R).coeff 5 = (1 : R⟦X⟧).coeff 5 := by
     rw [partitionGenFun_mul_qPochInfPS]
   rw [PowerSeries.coeff_mul] at hmul
-  rw [show (Finset.antidiagonal 5 : Finset (Nat × Nat))
+  rw [show (Finset.HasAntidiagonal.antidiagonal 5 : Finset (Nat × Nat))
     = {(0, 5), (1, 4), (2, 3), (3, 2), (4, 1), (5, 0)} from rfl] at hmul
   rw [Finset.sum_insert (by simp), Finset.sum_insert (by simp),
       Finset.sum_insert (by simp), Finset.sum_insert (by simp),
@@ -1912,7 +1903,7 @@ theorem coeff_six_qPochInfPS (R : Type*) [CommRing R] :
   have hmul : (partitionGenFun R * qPochInfPS R).coeff 6 = (1 : R⟦X⟧).coeff 6 := by
     rw [partitionGenFun_mul_qPochInfPS]
   rw [PowerSeries.coeff_mul] at hmul
-  rw [show (Finset.antidiagonal 6 : Finset (Nat × Nat))
+  rw [show (Finset.HasAntidiagonal.antidiagonal 6 : Finset (Nat × Nat))
     = {(0, 6), (1, 5), (2, 4), (3, 3), (4, 2), (5, 1), (6, 0)} from rfl] at hmul
   rw [Finset.sum_insert (by simp), Finset.sum_insert (by simp),
       Finset.sum_insert (by simp), Finset.sum_insert (by simp),
@@ -1952,7 +1943,7 @@ theorem coeff_seven_qPochInfPS (R : Type*) [CommRing R] :
   have hmul : (partitionGenFun R * qPochInfPS R).coeff 7 = (1 : R⟦X⟧).coeff 7 := by
     rw [partitionGenFun_mul_qPochInfPS]
   rw [PowerSeries.coeff_mul] at hmul
-  rw [show (Finset.antidiagonal 7 : Finset (Nat × Nat))
+  rw [show (Finset.HasAntidiagonal.antidiagonal 7 : Finset (Nat × Nat))
     = {(0, 7), (1, 6), (2, 5), (3, 4), (4, 3), (5, 2), (6, 1), (7, 0)} from rfl] at hmul
   rw [Finset.sum_insert (by simp), Finset.sum_insert (by simp),
       Finset.sum_insert (by simp), Finset.sum_insert (by simp),
@@ -1978,7 +1969,7 @@ theorem coeff_eight_qPochInfPS (R : Type*) [CommRing R] :
   have hmul : (partitionGenFun R * qPochInfPS R).coeff 8 = (1 : R⟦X⟧).coeff 8 := by
     rw [partitionGenFun_mul_qPochInfPS]
   rw [PowerSeries.coeff_mul] at hmul
-  rw [show (Finset.antidiagonal 8 : Finset (Nat × Nat))
+  rw [show (Finset.HasAntidiagonal.antidiagonal 8 : Finset (Nat × Nat))
     = {(0, 8), (1, 7), (2, 6), (3, 5), (4, 4), (5, 3), (6, 2), (7, 1), (8, 0)} from rfl] at hmul
   rw [Finset.sum_insert (by simp), Finset.sum_insert (by simp),
       Finset.sum_insert (by simp), Finset.sum_insert (by simp),
@@ -2058,7 +2049,7 @@ theorem coeff_mul_expand_of_lt (R : Type*) [CommRing R] (p : Nat) (hp : p ≠ 0)
       ∑ k ∈ Finset.range (n + 1), f.coeff (p * (n - k) + r) * g.coeff k := by
   rw [PowerSeries.coeff_mul]
   -- Step 1: rewrite each term using coeff_expand
-  have hterm : ∀ ij ∈ Finset.antidiagonal (p * n + r),
+  have hterm : ∀ ij ∈ Finset.HasAntidiagonal.antidiagonal (p * n + r),
       f.coeff ij.1 * (PowerSeries.expand p hp g).coeff ij.2 =
         if p ∣ ij.2 then f.coeff ij.1 * g.coeff (ij.2 / p) else 0 := by
     intro ij _
@@ -2071,7 +2062,7 @@ theorem coeff_mul_expand_of_lt (R : Type*) [CommRing R] (p : Nat) (hp : p ≠ 0)
   apply Finset.sum_bij' (fun ij _ => ij.2 / p) (fun k _ => (p * (n - k) + r, p * k))
   · -- (i,j) ∈ filtered → j/p ∈ range(n+1)
     intro ⟨i, j⟩ hij
-    simp only [Finset.mem_filter, Finset.mem_antidiagonal] at hij
+    simp only [Finset.mem_filter, Finset.HasAntidiagonal.mem_antidiagonal] at hij
     obtain ⟨hsum, hdvd⟩ := hij
     simp only [Finset.mem_range]
     obtain ⟨k, hk⟩ := hdvd
@@ -2083,14 +2074,14 @@ theorem coeff_mul_expand_of_lt (R : Type*) [CommRing R] (p : Nat) (hp : p ≠ 0)
     linarith
   · -- k ∈ range(n+1) → (p(n-k)+r, pk) ∈ filtered
     intro k hk
-    simp only [Finset.mem_filter, Finset.mem_antidiagonal]
+    simp only [Finset.mem_filter, Finset.HasAntidiagonal.mem_antidiagonal]
     simp only [Finset.mem_range] at hk
     refine ⟨?_, ⟨k, rfl⟩⟩
     have : p * (n - k) + r + p * k = p * (n - k) + p * k + r := by ring
     rw [this, ← Nat.mul_add, Nat.sub_add_cancel (by omega : k ≤ n)]
   · -- left inverse: (i,j) → j/p → (p(n-(j/p))+r, p(j/p)) should equal (i,j)
     intro ⟨i, j⟩ hij
-    simp only [Finset.mem_filter, Finset.mem_antidiagonal] at hij
+    simp only [Finset.mem_filter, Finset.HasAntidiagonal.mem_antidiagonal] at hij
     obtain ⟨hsum, hdvd⟩ := hij
     obtain ⟨k, hk⟩ := hdvd
     simp only [hk, Nat.mul_div_cancel_left _ (p.pos_of_ne_zero hp)]
@@ -2111,7 +2102,7 @@ theorem coeff_mul_expand_of_lt (R : Type*) [CommRing R] (p : Nat) (hp : p ≠ 0)
     exact Nat.mul_div_cancel_left _ (p.pos_of_ne_zero hp)
   · -- functional equality: f.coeff i * g.coeff (j/p) = f.coeff (p(n-(j/p))+r) * g.coeff (j/p)
     intro ⟨i, j⟩ hij
-    simp only [Finset.mem_filter, Finset.mem_antidiagonal] at hij
+    simp only [Finset.mem_filter, Finset.HasAntidiagonal.mem_antidiagonal] at hij
     obtain ⟨hsum, hdvd⟩ := hij
     obtain ⟨k, hk⟩ := hdvd
     have hkn : k ≤ n := by

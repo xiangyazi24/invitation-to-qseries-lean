@@ -361,8 +361,7 @@ theorem summable_pairMonomial (q z : ℂ) (hq : ‖q‖ < 1) (hz : z ≠ 0) :
 theorem summable_stateMonomial (q z : ℂ) (hq : ‖q‖ < 1) (hz : z ≠ 0) :
     Summable fun S : AdmissibleStates => stateMonomial q z S := by
   have hpair := summable_pairMonomial q z hq hz
-  simpa [pairMonomial, admissibleStatesEquivPairs] using
-    (admissibleStatesEquivPairs.summable_iff (f := pairMonomial q z)).2 hpair
+  exact (admissibleStatesEquivPairs.summable_iff (f := pairMonomial q z)).2 hpair
 
 /-- The added fermionic factor family is multipliable. -/
 theorem multipliable_addedFermionFactor (q z : ℂ) (hq : ‖q‖ < 1) :
@@ -461,7 +460,8 @@ theorem tendsto_finiteZ_Z_of_summable_pairMonomial (q z : ℂ)
       fun N : Nat => ∑ p ∈ boundedStatePairs N, pairMonomial q z p := by
     funext N
     exact finiteZ_eq_pair_sum N q z
-  simpa [hfinite] using hlim
+  rw [hfinite]
+  exact hlim
 
 /-- Fermionic evaluation reduced to absolute summability of the pair-state monomials. -/
 theorem Z_eq_fermionicProduct_of_summable_pairMonomial (q z : ℂ)
@@ -484,14 +484,12 @@ theorem Z_eq_tsum_chargeSectorZ (q z : ℂ) (hq : ‖q‖ < 1) (hz : z ≠ 0) :
   have hsigma : Summable fun x :
       Sigma fun c : Int => {S : AdmissibleStates // charge S = c} =>
         stateMonomial q z x.2.1 := by
-    simpa [chargeSigmaEquivStates] using
-      (chargeSigmaEquivStates.summable_iff (f := stateMonomial q z)).2 hstate
+    exact (chargeSigmaEquivStates.summable_iff (f := stateMonomial q z)).2 hstate
   have hfiber :
       ∀ c : Int, Summable fun S : {S : AdmissibleStates // charge S = c} =>
         stateMonomial q z S.1 := by
     intro c
-    simpa [Function.comp_def] using
-      hstate.subtype {S : AdmissibleStates | charge S = c}
+    exact hstate.subtype {S : AdmissibleStates | charge S = c}
   calc
     Z q z = ∑' S : AdmissibleStates, stateMonomial q z S := rfl
     _ = ∑' x : Sigma fun c : Int => {S : AdmissibleStates // charge S = c},

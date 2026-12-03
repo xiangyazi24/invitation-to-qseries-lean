@@ -39,7 +39,7 @@ theorem ramanujan_7_dvd_p_7n_plus_5 :
   rw [sq, PowerSeries.coeff_mul]
   apply Finset.sum_eq_zero
   rintro ⟨i, j⟩ hij
-  rw [Finset.mem_antidiagonal] at hij
+  rw [Finset.HasAntidiagonal.mem_antidiagonal] at hij
   rw [coeff_jacobiThetaPS, coeff_jacobiThetaPS]
   exact QseriesFormalization.PartIV.Ch17.jacobiTripleSign_squared_per_term_zero_mod_7
     i j m hij
@@ -75,7 +75,7 @@ theorem coeff_qPochInfPS_pow_six_at_7n_plus_5_eq_zero (n : ℕ) :
   rw [h_pow6, sq, PowerSeries.coeff_mul]
   apply Finset.sum_eq_zero
   rintro ⟨i, j⟩ hij
-  rw [Finset.mem_antidiagonal] at hij
+  rw [Finset.HasAntidiagonal.mem_antidiagonal] at hij
   rw [coeff_jacobiThetaPS, coeff_jacobiThetaPS]
   exact QseriesFormalization.PartIV.Ch17.jacobiTripleSign_squared_per_term_zero_mod_7
     i j n hij

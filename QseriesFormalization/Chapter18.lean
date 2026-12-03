@@ -968,9 +968,9 @@ theorem mem_StaircaseHookCellsOfLength_iff {n t : Nat} {cell : Nat × Nat} :
 /-- The cells with staircase hook length `2k+1` lie on one antidiagonal. -/
 theorem StaircaseHookCellsOfLength_odd_eq_antidiagonal {n k : Nat} (hk : k < n) :
     StaircaseHookCellsOfLength n (2 * k + 1) =
-      Finset.antidiagonal (n - (k + 1)) := by
+      Finset.HasAntidiagonal.antidiagonal (n - (k + 1)) := by
   ext cell
-  rw [mem_StaircaseHookCellsOfLength_iff, Finset.mem_antidiagonal]
+  rw [mem_StaircaseHookCellsOfLength_iff, Finset.HasAntidiagonal.mem_antidiagonal]
   constructor
   · rintro ⟨hcell, hhook⟩
     have hformula := hookLength_staircasePartition n cell.1 cell.2 hcell
@@ -1099,7 +1099,7 @@ corresponding antidiagonal. -/
 theorem StaircaseHookCellsOfLength_eq_antidiagonal_of_odd_lt {n t : Nat}
     (ht : ¬ 2 ∣ t) (hlt : t < 2 * n) :
     StaircaseHookCellsOfLength n t =
-      Finset.antidiagonal (n - (t / 2 + 1)) := by
+      Finset.HasAntidiagonal.antidiagonal (n - (t / 2 + 1)) := by
   let k := t / 2
   have hmod : t % 2 = 1 := (Nat.two_dvd_ne_zero).1 ht
   have ht_eq : t = 2 * k + 1 := by

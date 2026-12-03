@@ -237,11 +237,13 @@ theorem coeff_qPochInfPS_pow_three_mod2 (n : ℕ) :
 
 /-- In `ZMod 2`, every element different from `1` is `0`. -/
 theorem zmod2_eq_zero_of_ne_one {x : ZMod 2} (hx : x ≠ 1) : x = 0 := by
-  fin_cases x <;> simp_all
+  revert x
+  decide
 
 /-- In `ZMod 2`, being equal to `1` is the same as being nonzero. -/
 theorem zmod2_eq_one_iff_ne_zero {x : ZMod 2} : x = 1 ↔ x ≠ 0 := by
-  fin_cases x <;> simp
+  revert x
+  decide
 
 /-- Symmetric form: a nonzero `ZMod 2` element is exactly `1`. -/
 theorem zmod2_ne_zero_iff_eq_one {x : ZMod 2} : x ≠ 0 ↔ x = 1 :=

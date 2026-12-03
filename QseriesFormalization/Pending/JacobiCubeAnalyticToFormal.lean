@@ -207,7 +207,7 @@ theorem hasFPowerSeriesOnBall_fAnalytic :
     have h2 : dist y (0 : ℂ) < 1 := Metric.mem_ball.mp h_ball
     rwa [dist_zero_right] at h2
   have h := hasSum_jacobiTripleSign_fAnalytic y hy_norm
-  convert h using 1
+  convert h using 1 <;> try rfl
   funext n
   rw [jacobiThetaSeries, FormalMultilinearSeries.ofScalars_apply_eq]
   rw [smul_eq_mul]
@@ -273,7 +273,7 @@ theorem hasFPowerSeriesOnBall_fAnalytic_cubeConvolution :
     exact h_tsum
   rw [h_fAnalytic_eq]
   have h_hassum := h_summable.hasSum
-  convert h_hassum using 1
+  convert h_hassum using 1 <;> try rfl
   funext n
   rw [cubeConvolutionSeries, FormalMultilinearSeries.ofScalars_apply_eq]
   rw [smul_eq_mul]

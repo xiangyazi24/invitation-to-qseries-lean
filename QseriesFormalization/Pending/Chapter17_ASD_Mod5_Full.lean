@@ -110,7 +110,7 @@ theorem isRes5_mul {R : Type*} [CommRing R] {r s : ℕ} {φ ψ : R⟦X⟧}
   rw [PowerSeries.coeff_mul]
   apply Finset.sum_eq_zero
   rintro ⟨i, j⟩ hij
-  rw [Finset.mem_antidiagonal] at hij
+  rw [Finset.HasAntidiagonal.mem_antidiagonal] at hij
   by_cases hi : i % 5 = r
   · by_cases hj : j % 5 = s
     · exfalso
@@ -146,7 +146,7 @@ theorem isRes5_natCast_mul {R : Type*} [CommRing R] (c r : ℕ) {φ : R⟦X⟧}
   rw [PowerSeries.coeff_mul]
   apply Finset.sum_eq_zero
   rintro ⟨i, j⟩ hij
-  rw [Finset.mem_antidiagonal] at hij
+  rw [Finset.HasAntidiagonal.mem_antidiagonal] at hij
   by_cases hi : i = 0
   · subst hi
     have hj : j = n := by omega

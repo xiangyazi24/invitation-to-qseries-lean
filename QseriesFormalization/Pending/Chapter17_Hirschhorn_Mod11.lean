@@ -95,7 +95,7 @@ theorem coeff_section11_mul_section11_of_ne (R : Type*) [CommRing R]
   rw [PowerSeries.coeff_mul]
   apply Finset.sum_eq_zero
   rintro ⟨i, j⟩ hij
-  rw [Finset.mem_antidiagonal] at hij
+  rw [Finset.HasAntidiagonal.mem_antidiagonal] at hij
   -- If i%11 = r and j%11 = s then n%11 = (i+j)%11 = (r+s)%11, contradiction.
   by_cases hi : i % 11 = r
   · by_cases hj : j % 11 = s
@@ -167,7 +167,7 @@ theorem isRes_natCast_mul {R : Type*} [CommRing R] (c r : ℕ) {φ : R⟦X⟧}
   rw [PowerSeries.coeff_mul]
   apply Finset.sum_eq_zero
   rintro ⟨i, j⟩ hij
-  rw [Finset.mem_antidiagonal] at hij
+  rw [Finset.HasAntidiagonal.mem_antidiagonal] at hij
   by_cases hi : i = 0
   · subst hi
     have hj : j = n := by omega
@@ -186,7 +186,7 @@ theorem isRes_mul {R : Type*} [CommRing R] {r s : ℕ} {φ ψ : R⟦X⟧}
   rw [PowerSeries.coeff_mul]
   apply Finset.sum_eq_zero
   rintro ⟨i, j⟩ hij
-  rw [Finset.mem_antidiagonal] at hij
+  rw [Finset.HasAntidiagonal.mem_antidiagonal] at hij
   by_cases hi : i % 11 = r
   · by_cases hj : j % 11 = s
     · exfalso
@@ -700,7 +700,7 @@ theorem coeff_expand_mul_qPoch_zero_off_pentagonal (r : ℕ)
   rw [PowerSeries.coeff_mul]
   apply Finset.sum_eq_zero
   rintro ⟨i, j⟩ hij
-  rw [Finset.mem_antidiagonal] at hij
+  rw [Finset.HasAntidiagonal.mem_antidiagonal] at hij
   -- Coefficient of expand 11 at i is 0 unless 11 | i.
   by_cases h_div : 11 ∣ i
   · -- Then j ≡ r (mod 11), but pentagonalSign j ≡ 0 (mod 11).
@@ -881,10 +881,10 @@ theorem coeff_qPochInfPS_pow_ten_at_11n_plus_6_eq_zero
       simp only [hf_def]
       rw [PowerSeries.coeff_expand]
       simp [coeff_zero_qPochInfPS]
-    have h_other_zero : ∀ p ∈ Finset.antidiagonal (11 * k + 6),
+    have h_other_zero : ∀ p ∈ Finset.HasAntidiagonal.antidiagonal (11 * k + 6),
         p ≠ (0, 11 * k + 6) → f p = 0 := by
       rintro ⟨i, j⟩ hij h_ne
-      rw [Finset.mem_antidiagonal] at hij
+      rw [Finset.HasAntidiagonal.mem_antidiagonal] at hij
       simp only [hf_def]
       by_cases h_div : 11 ∣ i
       · obtain ⟨m, hm⟩ := h_div
@@ -903,11 +903,11 @@ theorem coeff_qPochInfPS_pow_ten_at_11n_plus_6_eq_zero
             (PowerSeries.expand 11 (by decide) (qPochInfPS (ZMod 11))).coeff i = 0 := by
           rw [PowerSeries.coeff_expand]; simp [h_div]
         rw [h_exp_zero, zero_mul]
-    have h_mem : (0, 11 * k + 6) ∈ Finset.antidiagonal (11 * k + 6) := by
-      simp [Finset.mem_antidiagonal]
+    have h_mem : (0, 11 * k + 6) ∈ Finset.HasAntidiagonal.antidiagonal (11 * k + 6) := by
+      simp [Finset.HasAntidiagonal.mem_antidiagonal]
     rw [← Finset.add_sum_erase _ _ h_mem] at h_assumed
     have h_erase_zero :
-        ∑ p ∈ (Finset.antidiagonal (11 * k + 6)).erase (0, 11 * k + 6), f p = 0 := by
+        ∑ p ∈ (Finset.HasAntidiagonal.antidiagonal (11 * k + 6)).erase (0, 11 * k + 6), f p = 0 := by
       apply Finset.sum_eq_zero
       intro p hp
       rw [Finset.mem_erase] at hp
@@ -933,7 +933,7 @@ theorem coeff_qPochInfPS_pow_twentytwo_off_mult_11 (n : ℕ) (hn : ¬ 11 ∣ n) 
   rw [h_pow22, sq, PowerSeries.coeff_mul]
   apply Finset.sum_eq_zero
   rintro ⟨i, j⟩ hij
-  rw [Finset.mem_antidiagonal] at hij
+  rw [Finset.HasAntidiagonal.mem_antidiagonal] at hij
   -- expand 11 qPoch.coeff(i) is 0 unless 11 | i; similarly for j.
   by_cases h_i_div : 11 ∣ i
   · by_cases h_j_div : 11 ∣ j
@@ -979,7 +979,7 @@ theorem coeff_qPochInfPS_pow_thirtythree_off_mult_11 (n : ℕ) (hn : ¬ 11 ∣ n
     rw [PowerSeries.coeff_mul]
     apply Finset.sum_eq_zero
     rintro ⟨a, b⟩ hab
-    rw [Finset.mem_antidiagonal] at hab
+    rw [Finset.HasAntidiagonal.mem_antidiagonal] at hab
     by_cases h_b_div : 11 ∣ b
     · -- Then 11 ∣ a → 11 ∣ a+b = m.  But ¬11∣m, so 11 ∤ a.
       have h_a_ndiv : ¬ 11 ∣ a := by

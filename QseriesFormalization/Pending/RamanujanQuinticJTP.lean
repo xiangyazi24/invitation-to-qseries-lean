@@ -793,24 +793,24 @@ private lemma int_two_dvd_mul_five_mul_sub_one (k : ℤ) :
     (2 : ℤ) ∣ k * (5 * k - 1) := by
   have hbase : (2 : ℤ) ∣ k * (k - 1) := by
     have h := int_two_dvd_mul_self_add_one (k - 1)
-    convert h using 1
+    convert h using 1 <;> try rfl
     ring
   have hfour : (2 : ℤ) ∣ 4 * k * k := by
-    convert dvd_mul_of_dvd_left (by norm_num : (2 : ℤ) ∣ 4) (k * k) using 1
+    convert dvd_mul_of_dvd_left (by norm_num : (2 : ℤ) ∣ 4) (k * k) using 1 <;> try rfl
     ring
-  convert dvd_add hbase hfour using 1
+  convert dvd_add hbase hfour using 1 <;> try rfl
   ring
 
 private lemma int_two_dvd_mul_five_mul_sub_three (k : ℤ) :
     (2 : ℤ) ∣ k * (5 * k - 3) := by
   have hbase : (2 : ℤ) ∣ k * (k - 1) := by
     have h := int_two_dvd_mul_self_add_one (k - 1)
-    convert h using 1
+    convert h using 1 <;> try rfl
     ring
   have htwo : (2 : ℤ) ∣ 2 * k * (2 * k - 1) := by
-    convert dvd_mul_right (2 : ℤ) (k * (2 * k - 1)) using 1
+    convert dvd_mul_right (2 : ℤ) (k * (2 * k - 1)) using 1 <;> try rfl
     ring
-  convert dvd_add hbase htwo using 1
+  convert dvd_add hbase htwo using 1 <;> try rfl
   ring
 
 private lemma int_mul_ediv_two (b a : ℤ) (h : (2 : ℤ) ∣ a) :
@@ -1020,7 +1020,7 @@ private lemma q_zpow_section83B_neg (q : ℂ) (hq : q ≠ 0) (m : ℕ) :
   congr 1
   rw [int_mul_ediv_two 5 _ hdiv]
   have hA : (2 : ℤ) ∣ (m : ℤ) * 15 + (m : ℤ) ^ 2 * 25 := by
-    convert dvd_mul_of_dvd_right hdiv 5 using 1
+    convert dvd_mul_of_dvd_right hdiv 5 using 1 <;> try rfl
     ring
   ring_nf
   rw [show 2 + (m : ℤ) * 15 + (m : ℤ) ^ 2 * 25 =
@@ -1043,10 +1043,10 @@ private lemma q_zpow_section83B_pos (q : ℂ) (hq : q ≠ 0) (m : ℕ) :
   congr 1
   rw [int_mul_ediv_two 5 _ hdiv]
   have hA10 : (2 : ℤ) ∣ 10 + (m : ℤ) * 35 + (m : ℤ) ^ 2 * 25 := by
-    convert dvd_mul_of_dvd_right hdiv 5 using 1
+    convert dvd_mul_of_dvd_right hdiv 5 using 1 <;> try rfl
     ring
   have hA : (2 : ℤ) ∣ (m : ℤ) * 35 + (m : ℤ) ^ 2 * 25 := by
-    convert dvd_sub hA10 (by norm_num : (2 : ℤ) ∣ 10) using 1
+    convert dvd_sub hA10 (by norm_num : (2 : ℤ) ∣ 10) using 1 <;> try rfl
     ring
   ring_nf
   rw [show 12 + (m : ℤ) * 35 + (m : ℤ) ^ 2 * 25 =
@@ -1162,51 +1162,36 @@ private theorem summable_section83BTerm (q : ℂ) (hq : ‖q‖ < 1) :
   exact (summable_pentagonal014ThetaTerm (q ^ 5) hq5).congr fun k => by
     simpa [section83BTerm] using (pentagonal014_zpow_term_eq_thetaTerm (q ^ 5) k).symm
 
-set_option maxHeartbeats 800000 in
+/-- Splitting a bilateral sum into its non-positive and positive halves:
+`∑_{m ≥ 0} f(-m) + ∑_{m ≥ 0} f(m+1) = ∑_{k ∈ ℤ} f(k)` for summable `f : ℤ → ℂ`.
+This is `HasSum.of_nat_of_neg_add_one` applied to `k ↦ f(-k)`, followed by the reindexing
+`k ↦ -k` of the bilateral sum. -/
+private lemma tsum_neg_nat_add_tsum_succ_nat {f : ℤ → ℂ} (hf : Summable f) :
+    (∑' m : ℕ, f (-(m : ℤ))) + (∑' m : ℕ, f ((m : ℤ) + 1)) = ∑' k : ℤ, f k := by
+  have h1 : Summable fun m : ℕ => f (-(m : ℤ)) :=
+    hf.comp_injective (i := fun m : ℕ => -(m : ℤ)) fun a b h => by simpa using h
+  have h2 : Summable fun m : ℕ => f ((m : ℤ) + 1) :=
+    hf.comp_injective (i := fun m : ℕ => (m : ℤ) + 1) fun a b h => by simpa using h
+  have h2' : HasSum (fun m : ℕ => (fun k : ℤ => f (-k)) (-((m : ℤ) + 1)))
+      (∑' m : ℕ, f ((m : ℤ) + 1)) := by
+    simpa only [neg_neg] using h2.hasSum
+  have hsum := HasSum.of_nat_of_neg_add_one (f := fun k : ℤ => f (-k)) h1.hasSum h2'
+  rw [← hsum.tsum_eq]
+  exact (Equiv.neg ℤ).tsum_eq f
+
 private theorem section83ATerm_tsum_halves (q : ℂ) (hq : ‖q‖ < 1) :
     (∑' m : ℕ, section83ATerm q (-(m : ℤ))) +
         (∑' m : ℕ, section83ATerm q ((m : ℤ) + 1)) =
       pentagonal023Analytic (q ^ 5) := by
-  let b : ℤ → ℂ := fun k => section83ATerm q (-k)
-  have hA : Summable fun k : ℤ => section83ATerm q k := summable_section83ATerm q hq
-  have hb : Summable b := (Equiv.summable_iff (Equiv.neg ℤ)).mpr hA
-  have hb_nat : Summable fun n : ℕ => b n :=
-    hb.comp_injective Int.ofNat_injective
-  have hb_neg : Summable fun n : ℕ => b (-(n + 1 : ℤ)) :=
-    hb.comp_injective (fun a b h => by omega)
-  have hsplit := tsum_of_nat_of_neg_add_one hb_nat hb_neg
-  have hleft : (∑' k : ℤ, b k) = ∑' k : ℤ, section83ATerm q k := by
-    exact (Equiv.neg ℤ).tsum_eq (section83ATerm q)
-  rw [hleft] at hsplit
-  calc
-    (∑' m : ℕ, section83ATerm q (-(m : ℤ))) +
-        (∑' m : ℕ, section83ATerm q ((m : ℤ) + 1))
-        = (∑' n : ℕ, b n) + (∑' n : ℕ, b (-(n + 1 : ℤ))) := rfl
-    _ = ∑' k : ℤ, section83ATerm q k := hsplit.symm
-    _ = pentagonal023Analytic (q ^ 5) := rfl
+  rw [tsum_neg_nat_add_tsum_succ_nat (summable_section83ATerm q hq)]
+  rfl
 
-set_option maxHeartbeats 800000 in
 private theorem section83BTerm_tsum_halves (q : ℂ) (hq : ‖q‖ < 1) :
     (∑' m : ℕ, section83BTerm q (-(m : ℤ))) +
         (∑' m : ℕ, section83BTerm q ((m : ℤ) + 1)) =
       pentagonal014Analytic (q ^ 5) := by
-  let b : ℤ → ℂ := fun k => section83BTerm q (-k)
-  have hB : Summable fun k : ℤ => section83BTerm q k := summable_section83BTerm q hq
-  have hb : Summable b := (Equiv.summable_iff (Equiv.neg ℤ)).mpr hB
-  have hb_nat : Summable fun n : ℕ => b n :=
-    hb.comp_injective Int.ofNat_injective
-  have hb_neg : Summable fun n : ℕ => b (-(n + 1 : ℤ)) :=
-    hb.comp_injective (fun a b h => by omega)
-  have hsplit := tsum_of_nat_of_neg_add_one hb_nat hb_neg
-  have hleft : (∑' k : ℤ, b k) = ∑' k : ℤ, section83BTerm q k := by
-    exact (Equiv.neg ℤ).tsum_eq (section83BTerm q)
-  rw [hleft] at hsplit
-  calc
-    (∑' m : ℕ, section83BTerm q (-(m : ℤ))) +
-        (∑' m : ℕ, section83BTerm q ((m : ℤ) + 1))
-        = (∑' n : ℕ, b n) + (∑' n : ℕ, b (-(n + 1 : ℤ))) := rfl
-    _ = ∑' k : ℤ, section83BTerm q k := hsplit.symm
-    _ = pentagonal014Analytic (q ^ 5) := rfl
+  rw [tsum_neg_nat_add_tsum_succ_nat (summable_section83BTerm q hq)]
+  rfl
 
 set_option maxHeartbeats 800000 in
 private theorem section83_triangular_tsum_period_collapse_of_ne_zero
@@ -1522,7 +1507,7 @@ theorem hasFPowerSeriesOnBall_section83JTPProductAnalytic_productCoeff_small
     rwa [dist_zero_right] at hdist
   have h := hasSum_section83JTPProductPS_coeff_mul_pow_of_norm_lt_one_sixteenth
     z y hz hzinv hy_norm
-  convert h using 1
+  convert h using 1 <;> try rfl
   funext n
   rw [section83JTPProductCoeffFMLS, FormalMultilinearSeries.ofScalars_apply_eq]
   rw [smul_eq_mul]
@@ -1765,7 +1750,7 @@ private theorem hasSum_X_mul_section83B_coeff_mul_pow (q : ℂ) (hq : ‖q‖ < 
       (q * pentagonal014Analytic (q ^ 5)) := by
     have hB := hasSum_section83B_coeff_mul_pow q hq
     have hmul := HasSum.mul_left q hB
-    convert hmul using 1
+    convert hmul using 1 <;> try rfl
     funext n
     dsimp [f]
     rw [PowerSeries.coeff_succ_X_mul]
@@ -1879,7 +1864,7 @@ private theorem hasFPowerSeriesOnBall_section83_rhs_pair14
     have h2 : dist y (0 : ℂ) < 1 := Metric.mem_ball.mp h_ball
     rwa [dist_zero_right] at h2
   have h := hasSum_section83_rhs_pair14_coeff_mul_pow ζ y hy_norm
-  convert h using 1
+  convert h using 1 <;> try rfl
   funext n
   rw [section83RhsPair14FMLS, FormalMultilinearSeries.ofScalars_apply_eq]
   rw [smul_eq_mul]
@@ -1901,7 +1886,7 @@ private theorem hasFPowerSeriesOnBall_section83_rhs_pair23
     have h2 : dist y (0 : ℂ) < 1 := Metric.mem_ball.mp h_ball
     rwa [dist_zero_right] at h2
   have h := hasSum_section83_rhs_pair23_coeff_mul_pow ζ y hy_norm
-  convert h using 1
+  convert h using 1 <;> try rfl
   funext n
   rw [section83RhsPair23FMLS, FormalMultilinearSeries.ofScalars_apply_eq]
   rw [smul_eq_mul]

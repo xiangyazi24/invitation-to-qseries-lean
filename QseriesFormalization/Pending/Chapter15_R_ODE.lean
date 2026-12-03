@@ -157,7 +157,7 @@ theorem chan_theorem_11_7_int_core_of_complex
 /-- Pure integer left side of the coefficient core, after replacing
 `qPochInfPS` coefficients by Euler's pentagonal-sign coefficients. -/
 def chan15CoreCoeffLHSZ (N : ℕ) : ℤ :=
-  ∑ ij ∈ Finset.antidiagonal N,
+  ∑ ij ∈ Finset.HasAntidiagonal.antidiagonal N,
     (chan15LHSCoeffInt ij.1 : ℤ) *
       (if 5 ∣ ij.2 then
         QseriesFormalization.PartI.Ch04Franklin.pentagonalSign (ij.2 / 5)
@@ -188,7 +188,7 @@ theorem coeff_qPochInfPS_pow_pentagonal (e n : ℕ) :
 
 theorem chan15CoreCoeffLHSZ_eq_original_lhs (N : ℕ) :
     chan15CoreCoeffLHSZ N =
-      (∑ ij ∈ Finset.antidiagonal N,
+      (∑ ij ∈ Finset.HasAntidiagonal.antidiagonal N,
         (chan15LHSCoeffInt ij.1 : ℤ) *
           (if 5 ∣ ij.2 then (qPochInfPS ℤ).coeff (ij.2 / 5) else 0)) := by
   unfold chan15CoreCoeffLHSZ
@@ -203,7 +203,7 @@ pentagonal convolution identity. -/
 theorem chan_theorem_11_7_int_core_coeff_of_pentagonal_identity (N : ℕ)
     (h :
       chan15CoreCoeffLHSZ N = qPochPowPentagonalCoeff 5 N) :
-    (∑ ij ∈ Finset.antidiagonal N,
+    (∑ ij ∈ Finset.HasAntidiagonal.antidiagonal N,
         (chan15LHSCoeffInt ij.1 : ℤ) *
           (if 5 ∣ ij.2 then (qPochInfPS ℤ).coeff (ij.2 / 5) else 0)) =
       ((qPochInfPS ℤ) ^ 5).coeff N := by
@@ -211,45 +211,8 @@ theorem chan_theorem_11_7_int_core_coeff_of_pentagonal_identity (N : ℕ)
   exact h
 
 set_option maxRecDepth 4096 in
-theorem chan15CoreCoeff_pentagonal_identity_le_thirty :
-    ∀ N, N ≤ 30 →
-      chan15CoreCoeffLHSZ N = qPochPowPentagonalCoeff 5 N := by
-  intro N hN
-  interval_cases N <;> native_decide
-
-/-- The original coefficient core, verified through degree 30 inside this file
-without importing the downstream coefficient-verification module. -/
-theorem chan_theorem_11_7_int_core_coeff_le_thirty :
-    ∀ N, N ≤ 30 →
-      (∑ ij ∈ Finset.antidiagonal N,
-          (chan15LHSCoeffInt ij.1 : ℤ) *
-            (if 5 ∣ ij.2 then (qPochInfPS ℤ).coeff (ij.2 / 5) else 0)) =
-        ((qPochInfPS ℤ) ^ 5).coeff N := by
-  intro N hN
-  exact chan_theorem_11_7_int_core_coeff_of_pentagonal_identity N
-    (chan15CoreCoeff_pentagonal_identity_le_thirty N hN)
-
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 1200000 in
-theorem chan15CoreCoeff_pentagonal_identity_le_forty :
-    ∀ N, N ≤ 40 →
-      chan15CoreCoeffLHSZ N = qPochPowPentagonalCoeff 5 N := by
-  intro N hN
-  interval_cases N <;> native_decide
-
-/-- The original coefficient core, verified through degree 40.  This keeps the
-finite executable certificate in the source file that owns the remaining
-all-`N` blocker, rather than relying on downstream verification modules. -/
-theorem chan_theorem_11_7_int_core_coeff_le_forty :
-    ∀ N, N ≤ 40 →
-      (∑ ij ∈ Finset.antidiagonal N,
-          (chan15LHSCoeffInt ij.1 : ℤ) *
-            (if 5 ∣ ij.2 then (qPochInfPS ℤ).coeff (ij.2 / 5) else 0)) =
-        ((qPochInfPS ℤ) ^ 5).coeff N := by
-  intro N hN
-  exact chan_theorem_11_7_int_core_coeff_of_pentagonal_identity N
-    (chan15CoreCoeff_pentagonal_identity_le_forty N hN)
-
 def sigma1CoeffZ (n : ℕ) : ℤ :=
   (Nat.divisorSum n id : ℤ)
 
@@ -344,123 +307,6 @@ theorem qPochPowFiveCoeffRecurrenceResidualZ_eq_zero (N : ℕ) :
 
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 1200000 in
-theorem chan15CoreCoeffRecurrenceResidualZ_eq_zero_le_forty :
-    ∀ N, N ≤ 40 → chan15CoreCoeffRecurrenceResidualZ N = 0 := by
-  intro N hN
-  interval_cases N <;> native_decide
-
-/-- If the Lambert/product convolution coefficients satisfy the same theta-log
-recurrence as `(q;q)_∞^5`, then the remaining Chan §15 core follows by
-coefficient-recursion uniqueness.  The unreduced arithmetic task is exactly the
-all-`N` proof of `chan15CoreCoeffRecurrenceResidualZ_eq_zero`. -/
-theorem chan15CoreCoeff_pentagonal_identity_of_theta_recurrence
-    (hrec : ∀ N, chan15CoreCoeffRecurrenceResidualZ N = 0) :
-    ∀ N, chan15CoreCoeffLHSZ N = qPochPowPentagonalCoeff 5 N := by
-  intro N
-  induction N using Nat.strong_induction_on with
-  | h N ih =>
-      cases N with
-      | zero =>
-          native_decide
-      | succ M =>
-          let S : ℤ :=
-            ∑ k ∈ Finset.Icc 1 (M + 1),
-              sigma1CoeffZ k * qPochPowPentagonalCoeff 5 (M + 1 - k)
-          have hsum :
-              (∑ k ∈ Finset.Icc 1 (M + 1),
-                sigma1CoeffZ k * chan15CoreCoeffLHSZ (M + 1 - k)) = S := by
-            unfold S
-            apply Finset.sum_congr rfl
-            intro k hk
-            rw [Finset.mem_Icc] at hk
-            have hlt : M + 1 - k < M + 1 := by omega
-            rw [ih (M + 1 - k) hlt]
-          have hL := hrec (M + 1)
-          have hR := qPochPowFiveCoeffRecurrenceResidualZ_eq_zero (M + 1)
-          unfold chan15CoreCoeffRecurrenceResidualZ etaPowFiveThetaResidualZ at hL
-          unfold qPochPowFiveCoeffRecurrenceResidualZ etaPowFiveThetaResidualZ at hR
-          rw [hsum] at hL
-          change (M + 1 : ℤ) * chan15CoreCoeffLHSZ (M + 1) + 5 * S = 0 at hL
-          change (M + 1 : ℤ) * qPochPowPentagonalCoeff 5 (M + 1) + 5 * S = 0 at hR
-          have hmul :
-              (M + 1 : ℤ) * chan15CoreCoeffLHSZ (M + 1) =
-                (M + 1 : ℤ) * qPochPowPentagonalCoeff 5 (M + 1) := by
-            calc
-              (M + 1 : ℤ) * chan15CoreCoeffLHSZ (M + 1)
-                  = (M + 1 : ℤ) * chan15CoreCoeffLHSZ (M + 1) + 5 * S - 5 * S := by
-                    ring
-              _ = (M + 1 : ℤ) * qPochPowPentagonalCoeff 5 (M + 1) + 5 * S - 5 * S := by
-                    rw [show (M + 1 : ℤ) * chan15CoreCoeffLHSZ (M + 1) + 5 * S =
-                        (M + 1 : ℤ) * qPochPowPentagonalCoeff 5 (M + 1) + 5 * S by
-                      rw [hL, hR]]
-              _ = (M + 1 : ℤ) * qPochPowPentagonalCoeff 5 (M + 1) := by
-                    ring
-          apply mul_left_cancel₀ (show (M + 1 : ℤ) ≠ 0 by omega)
-          exact hmul
-
-/-- Bounded version of the same recurrence-uniqueness bridge.  If the
-Lambert-side coefficients satisfy the theta-log recurrence through degree
-`B`, then the pentagonal convolution identity also holds through degree `B`.
-
-This is the finite form used by the executable certificates below; the only
-missing ingredient for the all-degree theorem is replacing the bounded
-hypothesis by an all-`N` proof. -/
-theorem chan15CoreCoeff_pentagonal_identity_of_theta_recurrence_le
-    (B : ℕ)
-    (hrec : ∀ N, N ≤ B → chan15CoreCoeffRecurrenceResidualZ N = 0) :
-    ∀ N, N ≤ B → chan15CoreCoeffLHSZ N = qPochPowPentagonalCoeff 5 N := by
-  intro N hNB
-  induction N using Nat.strong_induction_on with
-  | h N ih =>
-      cases N with
-      | zero =>
-          native_decide
-      | succ M =>
-          let S : ℤ :=
-            ∑ k ∈ Finset.Icc 1 (M + 1),
-              sigma1CoeffZ k * qPochPowPentagonalCoeff 5 (M + 1 - k)
-          have hsum :
-              (∑ k ∈ Finset.Icc 1 (M + 1),
-                sigma1CoeffZ k * chan15CoreCoeffLHSZ (M + 1 - k)) = S := by
-            unfold S
-            apply Finset.sum_congr rfl
-            intro k hk
-            rw [Finset.mem_Icc] at hk
-            have hlt : M + 1 - k < M + 1 := by omega
-            have hleB : M + 1 - k ≤ B := by omega
-            rw [ih (M + 1 - k) hlt hleB]
-          have hL := hrec (M + 1) hNB
-          have hR := qPochPowFiveCoeffRecurrenceResidualZ_eq_zero (M + 1)
-          unfold chan15CoreCoeffRecurrenceResidualZ etaPowFiveThetaResidualZ at hL
-          unfold qPochPowFiveCoeffRecurrenceResidualZ etaPowFiveThetaResidualZ at hR
-          rw [hsum] at hL
-          change (M + 1 : ℤ) * chan15CoreCoeffLHSZ (M + 1) + 5 * S = 0 at hL
-          change (M + 1 : ℤ) * qPochPowPentagonalCoeff 5 (M + 1) + 5 * S = 0 at hR
-          have hmul :
-              (M + 1 : ℤ) * chan15CoreCoeffLHSZ (M + 1) =
-                (M + 1 : ℤ) * qPochPowPentagonalCoeff 5 (M + 1) := by
-            calc
-              (M + 1 : ℤ) * chan15CoreCoeffLHSZ (M + 1)
-                  = (M + 1 : ℤ) * chan15CoreCoeffLHSZ (M + 1) + 5 * S - 5 * S := by
-                    ring
-              _ = (M + 1 : ℤ) * qPochPowPentagonalCoeff 5 (M + 1) + 5 * S - 5 * S := by
-                    rw [show (M + 1 : ℤ) * chan15CoreCoeffLHSZ (M + 1) + 5 * S =
-                        (M + 1 : ℤ) * qPochPowPentagonalCoeff 5 (M + 1) + 5 * S by
-                      rw [hL, hR]]
-              _ = (M + 1 : ℤ) * qPochPowPentagonalCoeff 5 (M + 1) := by
-                    ring
-          apply mul_left_cancel₀ (show (M + 1 : ℤ) ≠ 0 by omega)
-          exact hmul
-
-/-- The degree-`≤40` pentagonal convolution certificate can be recovered from
-the bounded theta-log recurrence certificate, rather than by recomputing the
-identity directly. -/
-theorem chan15CoreCoeff_pentagonal_identity_le_forty_from_theta_recurrence :
-    ∀ N, N ≤ 40 →
-      chan15CoreCoeffLHSZ N = qPochPowPentagonalCoeff 5 N :=
-  chan15CoreCoeff_pentagonal_identity_of_theta_recurrence_le 40
-    chan15CoreCoeffRecurrenceResidualZ_eq_zero_le_forty
-
 private noncomputable def residueDivisorSigmaCoeff (r n : ℕ) : ℚ :=
   ∑ d ∈ Finset.range (n + 1),
     if d ∣ n ∧ 0 < n ∧ d % 5 = r then (d : ℚ) else 0
@@ -657,7 +503,7 @@ theorem chan15CoreCoeff_pentagonal_identity (N : ℕ) :
 is `[X^N] (chan15LHSPS ℤ * expand 5 (qPochInfPS ℤ))`, with both the
 Lambert-side coefficients and the `expand 5` coefficients unfolded. -/
 theorem chan_theorem_11_7_int_core_coeff (N : ℕ) :
-    (∑ ij ∈ Finset.antidiagonal N,
+    (∑ ij ∈ Finset.HasAntidiagonal.antidiagonal N,
         (chan15LHSCoeffInt ij.1 : ℤ) *
           (if 5 ∣ ij.2 then (qPochInfPS ℤ).coeff (ij.2 / 5) else 0)) =
       ((qPochInfPS ℤ) ^ 5).coeff N := by

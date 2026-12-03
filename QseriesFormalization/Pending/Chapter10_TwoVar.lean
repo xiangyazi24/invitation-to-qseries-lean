@@ -25,7 +25,7 @@ import QseriesFormalization.Chapter19
 import QseriesFormalization.Chapter19_JacobiTripleSignChar
 import QseriesFormalization.Pending.JacobiCubeAnalyticToFormal
 import QseriesFormalization.Pending.JTP_FormalPS_Pentagonal
-import QseriesFormalization.Pending.Chapter10_HM
+import QseriesFormalization.Pending.Chapter10_HMCore
 
 open scoped Classical
 open Set
@@ -253,7 +253,7 @@ theorem CTxy_embedQ_mul (f : K) (F : S) :
     obtain ⟨b, rfl⟩ := embedQ_support_subset f hg1
     refine ⟨?_, ?_, ?_⟩
     · rw [HahnSeries.mem_support, embedQ_coeff] at hg1
-      simpa using hg1
+      simpa [expQXY] using hg1
     · -- (ofLex g2).1 ∈ (CTxy F).support
       have hg2eq : g2 = expQXY ((ofLex g2).1) 0 0 := by
         have : g2 = expQXY b 0 0 + g2 - expQXY b 0 0 := by abel
@@ -342,7 +342,7 @@ theorem coeffXY_embedQ_mul (f : K) (F : S) (i j : ℤ) :
         rw [expQXY_add]; norm_num]
     refine ⟨?_, ?_, ?_⟩
     · rw [HahnSeries.mem_support, embedQ_coeff] at hg1
-      simpa using hg1
+      simpa [expQXY] using hg1
     · subst hg2eq
       rw [HahnSeries.mem_support, coeffXY_coeff, coeffQXY]
       rw [HahnSeries.mem_support] at hg2
@@ -578,52 +578,38 @@ theorem thetaQDeg_bddBelow (A e : ℤ) (hA : 0 < A) :
     nlinarith [this]
   nlinarith [sq_nonneg (2 * A * n + (2 * e - A)), hA, sq_nonneg (2 * e - A)]
 
+/-- Completing the square: `(2An + (2e - A))² = 8A·thetaQDeg A e n + (2e - A)²`,
+from `2·T n = n(n-1)`. -/
+theorem thetaQDeg_complete_square (A e n : ℤ) :
+    (2 * A * n + (2 * e - A)) ^ 2 = 8 * A * thetaQDeg A e n + (2 * e - A) ^ 2 := by
+  unfold thetaQDeg
+  linear_combination (-4 * A ^ 2) * two_mul_Tn n
+
+/-- An integer square root fiber `{x | x² = M}` is finite: it lies in `[-M, M]`
+since `|x| ≤ x²` on `ℤ`. -/
+theorem int_sq_fiber_finite (M : ℤ) : {x : ℤ | x ^ 2 = M}.Finite := by
+  refine (Set.finite_Icc (-M) M).subset ?_
+  intro x hx
+  rw [Set.mem_setOf_eq] at hx
+  rw [Set.mem_Icc, ← hx]
+  have h1 := Int.le_self_sq x
+  have h2 := Int.le_self_sq (-x)
+  rw [neg_sq] at h2
+  constructor <;> linarith
+
 /-- For `0 < A`, only finitely many `n` give a fixed Q-degree (quadratic has ≤ 2 roots). -/
 theorem thetaQDeg_finite_fiber (A e : ℤ) (hA : 0 < A) (N : ℤ) :
     {n : ℤ | thetaQDeg A e n = N}.Finite := by
-  -- `n ↦ thetaQDeg A e n` is strictly monotone for `n ≥ some n₀` and strictly antitone below,
-  -- so each level set has at most two elements.  We bound it inside an interval.
-  -- 8A·N = (2An+(2e-A))² - (2e-A)², so (2An+(2e-A))² = 8A·N + (2e-A)² is fixed ⟹ finite n.
-  apply Set.Finite.subset (Set.finite_Icc
-    (-(8 * A * N + (2 * e - A) ^ 2 + (2 * e - A) ^ 2 + 1))
-    (8 * A * N + (2 * e - A) ^ 2 + (2 * e - A) ^ 2 + 1))
+  -- The level set is the preimage of the finite set `{x | x² = 8AN + (2e-A)²}` under the
+  -- injective affine map `n ↦ 2An + (2e - A)` (completing the square).
+  have hinj : Function.Injective (fun n : ℤ => 2 * A * n + (2 * e - A)) := by
+    intro x y hxy
+    have h2A : (2 * A) ≠ 0 := by positivity
+    exact mul_left_cancel₀ h2A (add_right_cancel hxy)
+  refine ((int_sq_fiber_finite (8 * A * N + (2 * e - A) ^ 2)).preimage hinj.injOn).subset ?_
   intro n hn
-  simp only [Set.mem_setOf_eq] at hn
-  rw [Set.mem_Icc]
-  have h2 := two_mul_Tn n
-  have hsq : (2 * A * n + (2 * e - A)) ^ 2 = 8 * A * N + (2 * e - A) ^ 2 := by
-    have heq : 8 * A * (A * Tn n + e * n) =
-        (2 * A * n + (2 * e - A)) ^ 2 - (2 * e - A) ^ 2 := by
-      have : 2 * (A * Tn n) = A * (n * (n - 1)) := by rw [← h2]; ring
-      nlinarith [this]
-    unfold thetaQDeg at hn
-    rw [hn] at heq
-    linarith [heq]
-  -- Let M = 8AN + (2e-A)² = (2An+c)² ≥ 0 and c = 2e-A.  We show |n| ≤ M + A.
-  set M : ℤ := 8 * A * N + (2 * e - A) ^ 2 with hM
-  set c : ℤ := 2 * e - A with hc
-  have hMnonneg : 0 ≤ M := by rw [← hsq]; positivity
-  have hAge1 : 1 ≤ A := hA
-  -- key: (2An + c)² = M, with M ≥ 0.  Then -(M) ≤ 2An + c ≤ M.
-  have hub : 2 * A * n + c ≤ M := by nlinarith [hsq, sq_nonneg (2 * A * n + c - 1)]
-  have hlb : -M ≤ 2 * A * n + c := by nlinarith [hsq, sq_nonneg (2 * A * n + c + 1)]
-  -- from hub/hlb: -M - c ≤ 2An ≤ M - c.  Hence |n| ≤ 2A|n| = |2An| ≤ M + |c| ≤ M + c² + 1.
-  have hAn_ub : 2 * A * n ≤ M - c := by linarith
-  have hAn_lb : -M - c ≤ 2 * A * n := by linarith
-  have hcc : -c ≤ c ^ 2 + 1 ∧ c ≤ c ^ 2 + 1 := by
-    constructor <;> nlinarith [sq_nonneg (c - 1), sq_nonneg (c + 1)]
-  refine ⟨?_, ?_⟩
-  · -- lower bound on n
-    rcases le_or_gt 0 n with hn0 | hn0
-    · -- n ≥ 0 ≥ -(M+c²+1)
-      nlinarith [hMnonneg, sq_nonneg c, hn0]
-    · -- n < 0: n(2A-1) ≤ 0 ⟹ 2An ≤ n, and -M-c ≤ 2An ⟹ n ≥ -M-c ≥ -(M+c²+1)
-      nlinarith [hAn_lb, hAge1, hn0, mul_nonneg (by linarith : (0:ℤ) ≤ 2*A - 1) (by linarith : (0:ℤ) ≤ -n), hcc.2]
-  · rcases le_or_gt 0 n with hn0 | hn0
-    · -- n ≥ 0: n(2A-1) ≥ 0 ⟹ n ≤ 2An ≤ M-c ≤ M+c²+1
-      nlinarith [hAn_ub, hAge1, hn0, mul_nonneg (by linarith : (0:ℤ) ≤ 2*A - 1) hn0, hcc.1]
-    · -- n < 0 ≤ M+c²+1
-      nlinarith [hMnonneg, sq_nonneg c, hn0]
+  rw [Set.mem_setOf_eq] at hn
+  rw [Set.mem_preimage, Set.mem_setOf_eq, thetaQDeg_complete_square, hn]
 
 /-- The candidate exponent of the `n`-th term of `thetaMon A e i j`. -/
 noncomputable def thetaExp (A e i j n : ℤ) : ExpQXY :=
@@ -2005,7 +1991,7 @@ theorem zwegersLHS_x_slice_one :
   rw [hsm, JQ9, JK_coeff, ← finsum_neg_distrib]
   rw [finsum_multiples_three (fun k => if k ^ 2 + 1 ^ 2 = a then zW k 1 else 0)
       (fun k hk => by
-        simp only
+        try simp only
         by_cases h : k ^ 2 + 1 ^ 2 = a
         · rw [if_pos h, zW_one_off k hk]
         · rw [if_neg h])]
@@ -2032,7 +2018,7 @@ theorem zwegersLHS_x_slice_two :
   rw [hsm, JQ9, JK_coeff]
   rw [finsum_multiples_three (fun k => if k ^ 2 + 2 ^ 2 = a then zW k 2 else 0)
       (fun k hk => by
-        simp only
+        try simp only
         by_cases h : k ^ 2 + 2 ^ 2 = a
         · rw [if_pos h, zW_two_off k hk]
         · rw [if_neg h])]
@@ -2071,8 +2057,13 @@ theorem thetaProdX_slice_two : coeffXY (thetaX_q2 * thetaX_q) 2 0 = JnegQ6 := by
     rw [Tn_add_one, show (2 : ℤ) - (r + 1) = 1 - r by ring, Tn_one_sub]
     unfold thetaQDeg; ring
   by_cases h : thetaQDeg 9 6 r = a
-  · rw [if_pos (by rw [hdeg]; exact h), if_pos h]; norm_num
-  · rw [if_neg (by rw [hdeg]; exact h), if_neg h]
+  · first
+      | (rw [if_pos (hdeg.trans h), if_pos h]; norm_num)
+      | simp [hdeg.trans h, h]
+  · have hn : ¬ (6 * Tn (r + 1) + 3 * Tn (2 - (r + 1)) = a) := fun h' => h (hdeg.symm.trans h')
+    first
+      | rw [if_neg hn, if_neg h]
+      | simp [hn, h]
 
 /-- **Slice `C₃`** `[x³] Θ(x;q²)Θ(x;q) = single 3 (-1) · J(−Q⁶;Q⁹) = −q·J(−Q⁶;Q⁹)`
   (reindex `n=1−r`, `6Tn n+3Tn(3−n)=3+thetaQDeg 9 6 r`, sign `(-1)³`). -/
@@ -2536,7 +2527,7 @@ theorem negFiniteProduct_eq_finiteJTPRHS (a b : ℤ) (N : ℕ) :
   have h := QseriesFormalization.PartI.Ch03.finite_jacobi_triple_product (Qpow b) (-(Qpow a))
     (neg_ne_zero.mpr (Qpow_ne_zero a)) (Qpow_ne_zero b) N
   have hinv : (-(Qpow a))⁻¹ * Qpow b = -(Qpow (b - a)) := by
-    rw [show (-(Qpow a))⁻¹ = -(Qpow a)⁻¹ by rw [inv_neg], Qpow_inv, neg_mul, Qpow_mul]
+    rw [show (-(Qpow a))⁻¹ = -(Qpow a)⁻¹ from neg_inv.symm, Qpow_inv, neg_mul, Qpow_mul]
     congr 2; ring
   rwa [hinv] at h
 
@@ -3654,8 +3645,13 @@ theorem thetaProdY_slice_two : coeffXY (thetaY_q2 * thetaY_q) 0 2 = JnegQ6 := by
   have hdeg : 6 * Tn (r + 1) + 3 * Tn (2 - (r + 1)) = thetaQDeg 9 6 r := by
     rw [Tn_add_one, show (2 : ℤ) - (r + 1) = 1 - r by ring, Tn_one_sub]; unfold thetaQDeg; ring
   by_cases h : thetaQDeg 9 6 r = a
-  · rw [if_pos (by rw [hdeg]; exact h), if_pos h]; norm_num
-  · rw [if_neg (by rw [hdeg]; exact h), if_neg h]
+  · first
+      | (rw [if_pos (hdeg.trans h), if_pos h]; norm_num)
+      | simp [hdeg.trans h, h]
+  · have hn : ¬ (6 * Tn (r + 1) + 3 * Tn (2 - (r + 1)) = a) := fun h' => h (hdeg.symm.trans h')
+    first
+      | rw [if_neg hn, if_neg h]
+      | simp [hn, h]
 
 /-- `y`-mirror of `thetaProdX_slice_three`. -/
 theorem thetaProdY_slice_three :
@@ -3753,7 +3749,7 @@ theorem zwegersLHS_y_slice_one :
   rw [hsm, JQ9, JK_coeff, ← finsum_neg_distrib]
   rw [finsum_multiples_three (fun k => if k ^ 2 + 1 ^ 2 = a then zW k 1 else 0)
       (fun k hk => by
-        simp only
+        try simp only
         by_cases h : k ^ 2 + 1 ^ 2 = a
         · rw [if_pos h, zW_one_off k hk]
         · rw [if_neg h])]
@@ -3779,7 +3775,7 @@ theorem zwegersLHS_y_slice_two :
   rw [hsm, JQ9, JK_coeff]
   rw [finsum_multiples_three (fun k => if k ^ 2 + 2 ^ 2 = a then zW k 2 else 0)
       (fun k hk => by
-        simp only
+        try simp only
         by_cases h : k ^ 2 + 2 ^ 2 = a
         · rw [if_pos h, zW_two_off k hk]
         · rw [if_neg h])]
@@ -4141,7 +4137,7 @@ theorem StringSumQ_succ (m d : ℤ) (hm : 0 ≤ m) :
     rw [finsum_single_diff (fun s => rho (m + 1 - s) s - rho (m - s) s) (m + 1) 1
       (fun s => 3 * d * s) ?_]
     · intro s
-      simp only []
+      try simp only []
       -- rho(m+1-s,s) - rho(m-s,s) = if s = m+1 then 1 else 0  (for m ≥ 0).
       by_cases hs : s = m + 1
       · subst hs
@@ -4175,7 +4171,7 @@ theorem StringSumQ_pred (m d : ℤ) (hm : m ≤ 0) :
     rw [finsum_single_diff (fun s => rho (m - 1 - s) s - rho (m - s) s) m (-1)
       (fun s => 3 * d * s) ?_]
     · intro s
-      simp only []
+      try simp only []
       by_cases hs : s = m
       · subst hs
         rw [if_pos rfl]
@@ -6515,7 +6511,7 @@ theorem qExp4_finite_fiber (D : ℤ) :
   obtain ⟨hrL, hrU⟩ := abs_bound_of_sq_le hrM hMnn
   obtain ⟨hsL, hsU⟩ := abs_bound_of_sq_le hsM hMnn
   simp only [Set.mem_Icc, Prod.le_def]
-  refine ⟨⟨⟨?_, ?_⟩, ⟨?_, ?_⟩⟩, ⟨⟨?_, ?_⟩, ⟨?_, ?_⟩⟩⟩ <;> dsimp only <;> omega
+  refine ⟨⟨⟨?_, ?_⟩, ⟨?_, ?_⟩⟩, ⟨⟨?_, ?_⟩, ⟨?_, ?_⟩⟩⟩ <;> (try dsimp only) <;> omega
 
 /-- The `K`-level summable family realising Chan's quadruple sum:
 `((k,l),(r,s)) ↦ single (qExp4 k l r s) (quadCoeff k l r s)`.

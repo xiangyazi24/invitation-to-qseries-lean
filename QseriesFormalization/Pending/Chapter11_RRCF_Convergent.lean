@@ -464,7 +464,7 @@ private theorem coeff_one_inv_one_add_X :
   rw [PowerSeries.coeff_inv 1]
   simp only [if_neg (one_ne_zero (α := ℕ)), h_const, inv_one]
   -- antidiagonal 1 = {(0,1), (1,0)}; the filter `b < 1` keeps only (1, 0).
-  rw [show (Finset.antidiagonal 1 : Finset (ℕ × ℕ)) = {(0, 1), (1, 0)} from rfl]
+  rw [show (Finset.HasAntidiagonal.antidiagonal 1 : Finset (ℕ × ℕ)) = {(0, 1), (1, 0)} from rfl]
   simp only [Finset.sum_insert (by decide : (0, 1) ∉ ({(1, 0)} : Finset (ℕ × ℕ))),
              Finset.sum_singleton]
   -- For (0, 1): b = 1, condition b < 1 is false.
@@ -651,7 +651,7 @@ Substituting `R₂[0]=1, R₂[1]=−1, A₂[0..2]=[1,1,1], B₂[2]=1`:
   have hcoeff : (rrcf_RPS 2 * rrcf_APS 2).coeff 2 = (rrcf_BPS 2).coeff 2 :=
     congr_arg (·.coeff 2) hprod
   rw [PowerSeries.coeff_mul] at hcoeff
-  rw [show (Finset.antidiagonal 2 : Finset (ℕ × ℕ)) = {(0, 2), (1, 1), (2, 0)} from rfl] at hcoeff
+  rw [show (Finset.HasAntidiagonal.antidiagonal 2 : Finset (ℕ × ℕ)) = {(0, 2), (1, 1), (2, 0)} from rfl] at hcoeff
   rw [Finset.sum_insert (by decide), Finset.sum_insert (by decide),
       Finset.sum_singleton] at hcoeff
   -- Substitute known coefficients of R₂, A₂, B₂
@@ -680,7 +680,7 @@ Substituting `R₂[0]=1, R₂[1]=−1, A₂[0..2]=[1,1,1], B₂[2]=1`:
   have hcoeff : (rrcf_RPS 3 * rrcf_APS 3).coeff 3 = (rrcf_BPS 3).coeff 3 :=
     congr_arg (·.coeff 3) hprod
   rw [PowerSeries.coeff_mul] at hcoeff
-  rw [show (Finset.antidiagonal 3 : Finset (ℕ × ℕ)) =
+  rw [show (Finset.HasAntidiagonal.antidiagonal 3 : Finset (ℕ × ℕ)) =
     {(0, 3), (1, 2), (2, 1), (3, 0)} from rfl] at hcoeff
   rw [Finset.sum_insert (by decide), Finset.sum_insert (by decide),
       Finset.sum_insert (by decide), Finset.sum_singleton] at hcoeff
@@ -714,7 +714,7 @@ Substituting `R₂[0]=1, R₂[1]=−1, A₂[0..2]=[1,1,1], B₂[2]=1`:
   have hcoeff : (rrcf_RPS 4 * rrcf_APS 4).coeff 4 = (rrcf_BPS 4).coeff 4 :=
     congr_arg (·.coeff 4) hprod
   rw [PowerSeries.coeff_mul] at hcoeff
-  rw [show (Finset.antidiagonal 4 : Finset (ℕ × ℕ)) =
+  rw [show (Finset.HasAntidiagonal.antidiagonal 4 : Finset (ℕ × ℕ)) =
     {(0, 4), (1, 3), (2, 2), (3, 1), (4, 0)} from rfl] at hcoeff
   rw [Finset.sum_insert (by decide), Finset.sum_insert (by decide),
       Finset.sum_insert (by decide), Finset.sum_insert (by decide),
@@ -773,7 +773,7 @@ Substituting `R₂[0]=1, R₂[1]=−1, A₂[0..2]=[1,1,1], B₂[2]=1`:
   have hcoeff : (rrcf_RPS 5 * rrcf_APS 5).coeff 5 = (rrcf_BPS 5).coeff 5 :=
     congr_arg (·.coeff 5) hprod
   rw [PowerSeries.coeff_mul] at hcoeff
-  rw [show (Finset.antidiagonal 5 : Finset (ℕ × ℕ)) =
+  rw [show (Finset.HasAntidiagonal.antidiagonal 5 : Finset (ℕ × ℕ)) =
     {(0, 5), (1, 4), (2, 3), (3, 2), (4, 1), (5, 0)} from rfl] at hcoeff
   rw [Finset.sum_insert (by decide), Finset.sum_insert (by decide),
       Finset.sum_insert (by decide), Finset.sum_insert (by decide),
@@ -879,7 +879,7 @@ Substituting `R₂[0]=1, R₂[1]=−1, A₂[0..2]=[1,1,1], B₂[2]=1`:
   have hcoeff : (rrcf_RPS 6 * rrcf_APS 6).coeff 6 = (rrcf_BPS 6).coeff 6 :=
     congr_arg (·.coeff 6) hprod
   rw [PowerSeries.coeff_mul] at hcoeff
-  rw [show (Finset.antidiagonal 6 : Finset (ℕ × ℕ)) =
+  rw [show (Finset.HasAntidiagonal.antidiagonal 6 : Finset (ℕ × ℕ)) =
     {(0, 6), (1, 5), (2, 4), (3, 3), (4, 2), (5, 1), (6, 0)} from rfl] at hcoeff
   rw [Finset.sum_insert (by decide), Finset.sum_insert (by decide),
       Finset.sum_insert (by decide), Finset.sum_insert (by decide),
@@ -1012,7 +1012,7 @@ Substituting `R₂[0]=1, R₂[1]=−1, A₂[0..2]=[1,1,1], B₂[2]=1`:
   have hcoeff : (rrcf_RPS 7 * rrcf_APS 7).coeff 7 = (rrcf_BPS 7).coeff 7 :=
     congr_arg (·.coeff 7) hprod
   rw [PowerSeries.coeff_mul] at hcoeff
-  rw [show (Finset.antidiagonal 7 : Finset (ℕ × ℕ)) =
+  rw [show (Finset.HasAntidiagonal.antidiagonal 7 : Finset (ℕ × ℕ)) =
     {(0, 7), (1, 6), (2, 5), (3, 4), (4, 3), (5, 2), (6, 1), (7, 0)} from rfl] at hcoeff
   rw [Finset.sum_insert (by decide), Finset.sum_insert (by decide),
       Finset.sum_insert (by decide), Finset.sum_insert (by decide),
@@ -1187,7 +1187,7 @@ Substituting `R₂[0]=1, R₂[1]=−1, A₂[0..2]=[1,1,1], B₂[2]=1`:
   have hcoeff : (rrcf_RPS 8 * rrcf_APS 8).coeff 8 = (rrcf_BPS 8).coeff 8 :=
     congr_arg (·.coeff 8) hprod
   rw [PowerSeries.coeff_mul] at hcoeff
-  rw [show (Finset.antidiagonal 8 : Finset (ℕ × ℕ)) =
+  rw [show (Finset.HasAntidiagonal.antidiagonal 8 : Finset (ℕ × ℕ)) =
     {(0, 8), (1, 7), (2, 6), (3, 5), (4, 4), (5, 3), (6, 2), (7, 1), (8, 0)} from rfl] at hcoeff
   rw [Finset.sum_insert (by decide), Finset.sum_insert (by decide),
       Finset.sum_insert (by decide), Finset.sum_insert (by decide),
@@ -1409,7 +1409,7 @@ Substituting `R₂[0]=1, R₂[1]=−1, A₂[0..2]=[1,1,1], B₂[2]=1`:
   have hcoeff : (rrcf_RPS 9 * rrcf_APS 9).coeff 9 = (rrcf_BPS 9).coeff 9 :=
     congr_arg (·.coeff 9) hprod
   rw [PowerSeries.coeff_mul] at hcoeff
-  rw [show (Finset.antidiagonal 9 : Finset (ℕ × ℕ)) =
+  rw [show (Finset.HasAntidiagonal.antidiagonal 9 : Finset (ℕ × ℕ)) =
     {(0, 9), (1, 8), (2, 7), (3, 6), (4, 5), (5, 4), (6, 3), (7, 2), (8, 1),
      (9, 0)} from rfl] at hcoeff
   rw [Finset.sum_insert (by decide), Finset.sum_insert (by decide),
@@ -1685,7 +1685,7 @@ Substituting `R₂[0]=1, R₂[1]=−1, A₂[0..2]=[1,1,1], B₂[2]=1`:
   have hcoeff : (rrcf_RPS 10 * rrcf_APS 10).coeff 10 = (rrcf_BPS 10).coeff 10 :=
     congr_arg (·.coeff 10) hprod
   rw [PowerSeries.coeff_mul] at hcoeff
-  rw [show (Finset.antidiagonal 10 : Finset (ℕ × ℕ)) =
+  rw [show (Finset.HasAntidiagonal.antidiagonal 10 : Finset (ℕ × ℕ)) =
     {(0, 10), (1, 9), (2, 8), (3, 7), (4, 6), (5, 5), (6, 4), (7, 3), (8, 2),
      (9, 1), (10, 0)} from rfl] at hcoeff
   rw [Finset.sum_insert (by decide), Finset.sum_insert (by decide),

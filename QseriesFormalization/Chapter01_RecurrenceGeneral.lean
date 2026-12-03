@@ -41,7 +41,7 @@ Concretely:
             matching `(1 : ℤ⟦X⟧).coeff 0 = 1`.
   • `n ≥ 1`: the sum equals `0`, giving the recurrence above. -/
 theorem partitionCount_pentagonalSign_convolution_pos {n : ℕ} (hn : 1 ≤ n) :
-    ∑ ij ∈ Finset.antidiagonal n,
+    ∑ ij ∈ Finset.HasAntidiagonal.antidiagonal n,
       (partitionCount ij.1 : ℤ) * QseriesFormalization.PartI.Ch04Franklin.pentagonalSign ij.2
       = 0 := by
   have h_id : partitionGenFun ℤ * qPochInfPS ℤ = 1 :=

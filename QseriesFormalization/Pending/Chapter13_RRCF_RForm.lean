@@ -193,7 +193,7 @@ theorem coeff_zero_rrcf_r :
         ← PowerSeries.coeff_zero_eq_constantCoeff_apply,
         coeff_zero_pentagonal023SeriesPS_rat, inv_one]
   unfold rrcf_r
-  rw [PowerSeries.coeff_mul, Finset.antidiagonal_zero, Finset.sum_singleton,
+  rw [PowerSeries.coeff_mul, (show Finset.HasAntidiagonal.antidiagonal (0 : ℕ) = {(0, 0)} from rfl), Finset.sum_singleton,
       coeff_zero_pentagonal014SeriesPS_rat, h_inv, mul_one]
 
 /-- **Constant-coefficient version of Chan Theorem 11.5**: both sides of

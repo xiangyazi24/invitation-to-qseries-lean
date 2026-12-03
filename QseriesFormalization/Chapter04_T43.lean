@@ -44,7 +44,7 @@ theorem hasDerivAt_jacobiSeriesT (Q : ℂ) (n : ℤ) {z : ℂ} (hz : z ≠ 0) :
     HasDerivAt (jacobiSeriesT Q n) (jacobiSeriesT' Q n z) z := by
   simp only [jacobiSeriesT']
   have h := (hasDerivAt_zpow n z (Or.inl hz)).mul_const (Q ^ (n ^ 2))
-  convert h using 1
+  exact h
 
 /-! ## Summability of the derivative-bound series
 

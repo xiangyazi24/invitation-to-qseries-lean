@@ -150,7 +150,7 @@ private theorem coeff_inv_one_add_X_1 :
     ((1 + X : ℚ⟦X⟧)⁻¹).coeff 1 = -1 := by
   rw [PowerSeries.coeff_inv 1]
   simp only [if_neg one_ne_zero, cc_one_add_X, inv_one]
-  rw [show (Finset.antidiagonal 1 : Finset (ℕ × ℕ)) = {(0, 1), (1, 0)} from rfl]
+  rw [show (Finset.HasAntidiagonal.antidiagonal 1 : Finset (ℕ × ℕ)) = {(0, 1), (1, 0)} from rfl]
   rw [Finset.sum_insert (by decide), Finset.sum_singleton]
   rw [if_neg (lt_irrefl 1), if_pos Nat.zero_lt_one]
   rw [coeff_inv_one_add_X_0]
@@ -164,7 +164,7 @@ private theorem coeff_inv_one_add_X_2 :
     ((1 + X : ℚ⟦X⟧)⁻¹).coeff 2 = 1 := by
   rw [PowerSeries.coeff_inv 2]
   simp only [if_neg (by decide : (2 : ℕ) ≠ 0), cc_one_add_X, inv_one]
-  rw [show (Finset.antidiagonal 2 : Finset (ℕ × ℕ)) = {(0, 2), (1, 1), (2, 0)} from rfl]
+  rw [show (Finset.HasAntidiagonal.antidiagonal 2 : Finset (ℕ × ℕ)) = {(0, 2), (1, 1), (2, 0)} from rfl]
   rw [Finset.sum_insert (by decide), Finset.sum_insert (by decide), Finset.sum_singleton]
   rw [if_neg (by omega : ¬(2 < 2)), if_pos (by omega : 1 < 2),
       if_pos (by omega : 0 < 2)]
@@ -182,7 +182,7 @@ private theorem coeff_inv_one_add_X_3 :
     ((1 + X : ℚ⟦X⟧)⁻¹).coeff 3 = -1 := by
   rw [PowerSeries.coeff_inv 3]
   simp only [if_neg (by decide : (3 : ℕ) ≠ 0), cc_one_add_X, inv_one]
-  rw [show (Finset.antidiagonal 3 : Finset (ℕ × ℕ)) =
+  rw [show (Finset.HasAntidiagonal.antidiagonal 3 : Finset (ℕ × ℕ)) =
     {(0, 3), (1, 2), (2, 1), (3, 0)} from rfl]
   rw [Finset.sum_insert (by decide), Finset.sum_insert (by decide),
       Finset.sum_insert (by decide), Finset.sum_singleton]
@@ -204,7 +204,7 @@ private theorem coeff_inv_one_add_X_4 :
     ((1 + X : ℚ⟦X⟧)⁻¹).coeff 4 = 1 := by
   rw [PowerSeries.coeff_inv 4]
   simp only [if_neg (by decide : (4 : ℕ) ≠ 0), cc_one_add_X, inv_one]
-  rw [show (Finset.antidiagonal 4 : Finset (ℕ × ℕ)) =
+  rw [show (Finset.HasAntidiagonal.antidiagonal 4 : Finset (ℕ × ℕ)) =
     {(0, 4), (1, 3), (2, 2), (3, 1), (4, 0)} from rfl]
   rw [Finset.sum_insert (by decide), Finset.sum_insert (by decide),
       Finset.sum_insert (by decide), Finset.sum_insert (by decide),
@@ -231,14 +231,14 @@ private theorem coeff_inv_one_add_X_4 :
 private theorem coeff_inv_one_add_X_sq_0 :
     (((1 + X : ℚ⟦X⟧)⁻¹) ^ 2).coeff 0 = 1 := by
   rw [pow_two, PowerSeries.coeff_mul]
-  rw [show (Finset.antidiagonal 0 : Finset (ℕ × ℕ)) = {(0, 0)} from rfl]
+  rw [show (Finset.HasAntidiagonal.antidiagonal 0 : Finset (ℕ × ℕ)) = {(0, 0)} from rfl]
   rw [Finset.sum_singleton, coeff_inv_one_add_X_0]
   ring
 
 private theorem coeff_inv_one_add_X_sq_1 :
     (((1 + X : ℚ⟦X⟧)⁻¹) ^ 2).coeff 1 = -2 := by
   rw [pow_two, PowerSeries.coeff_mul]
-  rw [show (Finset.antidiagonal 1 : Finset (ℕ × ℕ)) = {(0, 1), (1, 0)} from rfl]
+  rw [show (Finset.HasAntidiagonal.antidiagonal 1 : Finset (ℕ × ℕ)) = {(0, 1), (1, 0)} from rfl]
   rw [Finset.sum_insert (by decide), Finset.sum_singleton]
   rw [coeff_inv_one_add_X_0, coeff_inv_one_add_X_1]
   ring
@@ -246,7 +246,7 @@ private theorem coeff_inv_one_add_X_sq_1 :
 private theorem coeff_inv_one_add_X_sq_2 :
     (((1 + X : ℚ⟦X⟧)⁻¹) ^ 2).coeff 2 = 3 := by
   rw [pow_two, PowerSeries.coeff_mul]
-  rw [show (Finset.antidiagonal 2 : Finset (ℕ × ℕ)) = {(0, 2), (1, 1), (2, 0)} from rfl]
+  rw [show (Finset.HasAntidiagonal.antidiagonal 2 : Finset (ℕ × ℕ)) = {(0, 2), (1, 1), (2, 0)} from rfl]
   rw [Finset.sum_insert (by decide), Finset.sum_insert (by decide), Finset.sum_singleton]
   rw [coeff_inv_one_add_X_0, coeff_inv_one_add_X_1, coeff_inv_one_add_X_2]
   ring
@@ -254,7 +254,7 @@ private theorem coeff_inv_one_add_X_sq_2 :
 private theorem coeff_inv_one_add_X_sq_3 :
     (((1 + X : ℚ⟦X⟧)⁻¹) ^ 2).coeff 3 = -4 := by
   rw [pow_two, PowerSeries.coeff_mul]
-  rw [show (Finset.antidiagonal 3 : Finset (ℕ × ℕ)) =
+  rw [show (Finset.HasAntidiagonal.antidiagonal 3 : Finset (ℕ × ℕ)) =
     {(0, 3), (1, 2), (2, 1), (3, 0)} from rfl]
   rw [Finset.sum_insert (by decide), Finset.sum_insert (by decide),
       Finset.sum_insert (by decide), Finset.sum_singleton]
@@ -265,7 +265,7 @@ private theorem coeff_inv_one_add_X_sq_3 :
 private theorem coeff_inv_one_add_X_sq_4 :
     (((1 + X : ℚ⟦X⟧)⁻¹) ^ 2).coeff 4 = 5 := by
   rw [pow_two, PowerSeries.coeff_mul]
-  rw [show (Finset.antidiagonal 4 : Finset (ℕ × ℕ)) =
+  rw [show (Finset.HasAntidiagonal.antidiagonal 4 : Finset (ℕ × ℕ)) =
     {(0, 4), (1, 3), (2, 2), (3, 1), (4, 0)} from rfl]
   rw [Finset.sum_insert (by decide), Finset.sum_insert (by decide),
       Finset.sum_insert (by decide), Finset.sum_insert (by decide),
@@ -282,7 +282,7 @@ private theorem cc_qPoch_two :
 private theorem coeff_qPoch_two_1 :
     (PowerSeries.coeff 1) (((1 + X) * (1 + X^2) : ℚ⟦X⟧)) = 1 := by
   rw [PowerSeries.coeff_mul]
-  rw [show (Finset.antidiagonal 1 : Finset (ℕ × ℕ)) = {(0, 1), (1, 0)} from rfl]
+  rw [show (Finset.HasAntidiagonal.antidiagonal 1 : Finset (ℕ × ℕ)) = {(0, 1), (1, 0)} from rfl]
   rw [Finset.sum_insert (by decide), Finset.sum_singleton]
   have h_left0 : (PowerSeries.coeff 0) ((1 + X : ℚ⟦X⟧)) = 1 := by simp
   have h_left1 : (PowerSeries.coeff 1) ((1 + X : ℚ⟦X⟧)) = 1 := by
@@ -304,7 +304,7 @@ private theorem coeff_inv_qPoch_two_1 :
     ((((1 + X) * (1 + X^2) : ℚ⟦X⟧)⁻¹).coeff 1) = -1 := by
   rw [PowerSeries.coeff_inv 1]
   simp only [if_neg one_ne_zero, cc_qPoch_two, inv_one]
-  rw [show (Finset.antidiagonal 1 : Finset (ℕ × ℕ)) = {(0, 1), (1, 0)} from rfl]
+  rw [show (Finset.HasAntidiagonal.antidiagonal 1 : Finset (ℕ × ℕ)) = {(0, 1), (1, 0)} from rfl]
   rw [Finset.sum_insert (by decide), Finset.sum_singleton]
   rw [if_neg (lt_irrefl 1), if_pos Nat.zero_lt_one]
   rw [coeff_inv_qPoch_two_0, coeff_qPoch_two_1]
@@ -313,14 +313,14 @@ private theorem coeff_inv_qPoch_two_1 :
 private theorem coeff_inv_qPoch_two_sq_0 :
     (((((1 + X) * (1 + X^2) : ℚ⟦X⟧)⁻¹) ^ 2).coeff 0) = 1 := by
   rw [pow_two, PowerSeries.coeff_mul]
-  rw [show (Finset.antidiagonal 0 : Finset (ℕ × ℕ)) = {(0, 0)} from rfl]
+  rw [show (Finset.HasAntidiagonal.antidiagonal 0 : Finset (ℕ × ℕ)) = {(0, 0)} from rfl]
   rw [Finset.sum_singleton, coeff_inv_qPoch_two_0]
   ring
 
 private theorem coeff_inv_qPoch_two_sq_1 :
     (((((1 + X) * (1 + X^2) : ℚ⟦X⟧)⁻¹) ^ 2).coeff 1) = -2 := by
   rw [pow_two, PowerSeries.coeff_mul]
-  rw [show (Finset.antidiagonal 1 : Finset (ℕ × ℕ)) = {(0, 1), (1, 0)} from rfl]
+  rw [show (Finset.HasAntidiagonal.antidiagonal 1 : Finset (ℕ × ℕ)) = {(0, 1), (1, 0)} from rfl]
   rw [Finset.sum_insert (by decide), Finset.sum_singleton]
   rw [coeff_inv_qPoch_two_0, coeff_inv_qPoch_two_1]
   ring

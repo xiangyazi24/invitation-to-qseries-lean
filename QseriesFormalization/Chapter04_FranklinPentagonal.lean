@@ -988,7 +988,8 @@ theorem numberOfParts_decrementParts (lam : List Nat) :
 /-- Row-shortening preserves Franklin's parity sign. -/
 theorem partSign_decrementParts (lam : List Nat) :
     partSign (decrementParts lam) = partSign lam := by
-  simp [partSign, partParity, numberOfParts_decrementParts]
+  unfold partSign partParity
+  rw [numberOfParts_decrementParts]
 
 /-- If all parts are positive, shortening every row by one loses exactly one
 cell from each displayed part. -/

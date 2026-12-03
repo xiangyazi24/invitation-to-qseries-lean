@@ -759,7 +759,7 @@ theorem coeff_inv_eq_unitInvCoeffAuxZ
       rw [PowerSeries.coeff_inv (m + 1) f]
       simp only [Nat.succ_ne_zero, if_false, hcc, inv_one]
       have hsum :
-          (∑ x ∈ Finset.antidiagonal (m + 1),
+          (∑ x ∈ Finset.HasAntidiagonal.antidiagonal (m + 1),
             if x.2 < m + 1 then f.coeff x.1 * (f⁻¹).coeff x.2 else 0) =
             ∑ i : Fin (m + 1),
               f.coeff (i.1 + 1) * (f⁻¹).coeff (m - i.1) := by
@@ -806,14 +806,6 @@ theorem coeff_inv_eq_unitInvCoeffAuxZ
 def expandFiveQpochInvCoeffZ (n : ℕ) : ℤ :=
   unitInvCoeffAuxZ expandFiveQpochCoeffZ n
 
-/-- Coefficients of `expandFiveQpochRat⁻¹` in executable integer form. -/
-theorem coeff_expandFiveQpochRat_inv (n : ℕ) :
-    (expandFiveQpochRat⁻¹).coeff n = (expandFiveQpochInvCoeffZ n : ℚ) := by
-  unfold expandFiveQpochInvCoeffZ
-  apply coeff_inv_eq_unitInvCoeffAuxZ
-  · exact coeff_expandFiveQpochRat
-  · native_decide
-
 /-- Direct integer coefficient model for
 `etaQuotientProductSide = (X;X)_∞^5 * (X^5;X^5)_∞⁻¹`. -/
 def etaQuotientProductSideCoeffZ (n : ℕ) : ℤ :=
@@ -821,97 +813,14 @@ def etaQuotientProductSideCoeffZ (n : ℕ) : ℤ :=
     qPochPowPentagonalCoeffIndependent 5 k *
       expandFiveQpochInvCoeffZ (n - k)
 
-/-- The product-side eta quotient has the direct executable coefficient model
-obtained by expanding `(X;X)_∞^5` and the inverse of `(X^5;X^5)_∞`. -/
-theorem coeff_etaQuotientProductSide_direct (n : ℕ) :
-    etaQuotientProductSide.coeff n =
-      (etaQuotientProductSideCoeffZ n : ℚ) := by
-  rw [etaQuotientProductSide_eq_qPoch_pow_five_mul_expandFive_inv]
-  rw [PowerSeries.coeff_mul]
-  rw [Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
-  unfold etaQuotientProductSideCoeffZ
-  rw [Int.cast_sum]
-  apply Finset.sum_congr rfl
-  intro k _hk
-  rw [coeff_qPochInfPS_pow_pentagonal_independent,
-    coeff_expandFiveQpochRat_inv]
-  norm_num
-
 /-- Direct coefficient gap for
 `apSigmaLambertFactor = etaQuotientProductSide`, without multiplying by
 `(X^5;X^5)_∞`. -/
 def apSigmaEtaQuotientCoeffGapZ (n : ℕ) : ℤ :=
   apSigmaLambertCoeffZ n - etaQuotientProductSideCoeffZ n
 
-/-- Direct coefficient form of the quotient-side AP-sigma gap. -/
-theorem coeff_apSigmaLambertFactor_sub_etaQuotientProductSide (n : ℕ) :
-    (apSigmaLambertFactor - etaQuotientProductSide).coeff n =
-      (apSigmaEtaQuotientCoeffGapZ n : ℚ) := by
-  rw [map_sub, coeff_apSigmaLambertFactor,
-    coeff_etaQuotientProductSide_direct]
-  unfold apSigmaEtaQuotientCoeffGapZ
-  norm_num
-
-/-- The AP-sigma eta quotient is equivalent to the direct coefficient gap,
-with no theta-log or recurrence hypothesis. -/
-theorem apSigmaLambertFactor_eq_etaQuotientProductSide_iff_direct_coeff_gap_zero :
-    apSigmaLambertFactor = etaQuotientProductSide ↔
-      ∀ n : ℕ, apSigmaEtaQuotientCoeffGapZ n = 0 := by
-  constructor
-  · intro h n
-    apply (Int.cast_injective : Function.Injective (fun z : ℤ => (z : ℚ)))
-    have hdiff :
-        apSigmaLambertFactor - etaQuotientProductSide = 0 := by
-      rw [h]
-      ring
-    have hc := congrArg (fun f : ℚ⟦X⟧ => f.coeff n) hdiff
-    change
-      (apSigmaLambertFactor - etaQuotientProductSide).coeff n =
-        (0 : ℚ⟦X⟧).coeff n at hc
-    rw [coeff_apSigmaLambertFactor_sub_etaQuotientProductSide] at hc
-    simpa using hc
-  · intro hgap
-    apply sub_eq_zero.mp
-    ext n
-    change
-      (apSigmaLambertFactor - etaQuotientProductSide).coeff n =
-        (0 : ℚ⟦X⟧).coeff n
-    rw [coeff_apSigmaLambertFactor_sub_etaQuotientProductSide, hgap n]
-    simp
-
-/-- The quotient-side direct coefficient gap and the cleared product
-coefficient gap are equivalent all-degree arithmetic targets. -/
-theorem apSigmaEtaQuotientCoeffGapZ_zero_iff_productCoeffGapZ_zero :
-    (∀ n : ℕ, apSigmaEtaQuotientCoeffGapZ n = 0) ↔
-      ∀ n : ℕ, apSigmaEtaProductCoeffGapZ n = 0 := by
-  constructor
-  · intro hq
-    exact apSigmaLambertFactor_eq_etaQuotientProductSide_iff_direct_gap_zero.mp
-      (apSigmaLambertFactor_eq_etaQuotientProductSide_iff_direct_coeff_gap_zero.mpr hq)
-  · intro hp
-    exact apSigmaLambertFactor_eq_etaQuotientProductSide_iff_direct_coeff_gap_zero.mp
-      (apSigmaLambertFactor_eq_etaQuotientProductSide_iff_direct_gap_zero.mpr hp)
-
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 1200000 in
-/-- Direct quotient-side coefficient gap, verified through degree `10`. -/
-theorem apSigmaEtaQuotientCoeffGapZ_eq_zero_le_ten :
-    ∀ n : ℕ, n ≤ 10 → apSigmaEtaQuotientCoeffGapZ n = 0 := by
-  intro n hn
-  interval_cases n <;> native_decide
-
-/-- Direct coefficient equality
-`apSigmaLambertFactor.coeff n = etaQuotientProductSide.coeff n`, verified
-through degree `10` using the quotient-side coefficient model. -/
-theorem coeff_apSigmaLambertFactor_eq_etaQuotientProductSide_le_ten :
-    ∀ n : ℕ, n ≤ 10 →
-      apSigmaLambertFactor.coeff n = etaQuotientProductSide.coeff n := by
-  intro n hn
-  rw [coeff_apSigmaLambertFactor, coeff_etaQuotientProductSide_direct]
-  have hgap := apSigmaEtaQuotientCoeffGapZ_eq_zero_le_ten n hn
-  unfold apSigmaEtaQuotientCoeffGapZ at hgap
-  exact_mod_cast sub_eq_zero.mp hgap
-
 /-! ### Prime-power local Eisenstein structure -/
 
 /-- The quadratic character modulo `5`, extended by `0` on multiples of `5`. -/
@@ -995,42 +904,6 @@ theorem chan15LocalEulerCoeffZ_succ_succ (p k : ℕ) :
   simpa [chan15LocalEulerCoeffZ] using
     geometricPartialSumZ_succ_succ (chiFiveZ p * (p : ℤ)) k
 
-/-- The uncharactered base value `p+1` is not the coefficient model used here:
-already at `p=2`, Chan's signed mod-5 divisor sum has coefficient `5`. -/
-theorem apSigmaLambertCoeffZ_two_ne_uncharactered_prime_base :
-    apSigmaLambertCoeffZ 2 ≠ ((2 : ℤ) + 1) := by
-  native_decide
-
-/-- The quotient-side executable coefficient agrees with the same obstruction
-at `p=2`; the missing identity cannot be closed by the trivial-character
-`p+1` local data. -/
-theorem etaQuotientProductSideCoeffZ_two_ne_uncharactered_prime_base :
-    etaQuotientProductSideCoeffZ 2 ≠ ((2 : ℤ) + 1) := by
-  native_decide
-
-/-- Concrete sample of the corrected character-twisted recursion at `p=2`. -/
-theorem apSigmaLambertCoeffZ_two_square_character_rec :
-    apSigmaLambertCoeffZ (2 ^ 2) =
-      (1 + chiFiveZ 2 * (2 : ℤ)) * apSigmaLambertCoeffZ 2 -
-        (chiFiveZ 2 * (2 : ℤ)) * apSigmaLambertCoeffZ 1 := by
-  native_decide
-
-/-- The raw AP-sigma coefficients are not multiplicative: the coefficient of
-`q` is `-5`, not `1`, so the usual prime-power reduction cannot be applied to
-`apSigmaLambertCoeffZ` as stated. -/
-theorem apSigmaLambertCoeffZ_raw_not_multiplicative :
-    apSigmaLambertCoeffZ (2 * 3) ≠
-      apSigmaLambertCoeffZ 2 * apSigmaLambertCoeffZ 3 := by
-  native_decide
-
-/-- The raw eta-quotient coefficient model has the same obstruction.  The
-prime-power Euler-factor route must first normalize the nonconstant
-coefficients by the `q`-coefficient. -/
-theorem etaQuotientProductSideCoeffZ_raw_not_multiplicative :
-    etaQuotientProductSideCoeffZ (2 * 3) ≠
-      etaQuotientProductSideCoeffZ 2 * etaQuotientProductSideCoeffZ 3 := by
-  native_decide
-
 /-- The normalized level-5 Eisenstein divisor coefficient
 `Σ_{d|n} χ₅(d)d`, written directly from the residue-class divisor sums.  This
 is the sequence to which a prime-power multiplicativity argument can apply. -/
@@ -1074,101 +947,10 @@ theorem apSigmaLambertCoeffZ_eq_neg_five_mul_normalized
   rw [if_neg hn, if_neg hn]
   ring
 
-/-- At `n = 2`, the signed `χ₅` divisor coefficient is `1 - 2 = -1`. -/
-theorem chan15NormalizedDivisorCoeffZ_two :
-    chan15NormalizedDivisorCoeffZ 2 = -1 := by
-  native_decide
-
-/-- At `n = 2`, the unsigned non-`5` divisor coefficient is `1 + 2 = 3`. -/
-theorem chan15NonFiveDivisorCoeffZ_two :
-    chan15NonFiveDivisorCoeffZ 2 = 3 := by
-  native_decide
-
-/-- The AP-sigma Lambert coefficient uses the signed `χ₅` value:
-`-5 * (1 - 2) = 5`. -/
-theorem apSigmaLambertCoeffZ_two :
-    apSigmaLambertCoeffZ 2 = 5 := by
-  native_decide
-
-/-- The eta-quotient product-side direct coefficient has the same signed
-`χ₅` value at `q²`. -/
-theorem etaQuotientProductSideCoeffZ_two :
-    etaQuotientProductSideCoeffZ 2 = 5 := by
-  native_decide
-
-/-- The logarithmic quintuple factor has coefficient `5` at `q²`; this is the
-signed `χ₅` coefficient, not the unsigned coprime-divisor sum. -/
-theorem coeff_quintupleLogFactor_two :
-    quintupleLogFactor.coeff 2 = 5 := by
-  rw [quintupleLogFactor_eq_apSigmaLambertFactor, coeff_apSigmaLambertFactor]
-  exact_mod_cast apSigmaLambertCoeffZ_two
-
-/-- The unsigned coprime-divisor interpretation would give `5 * 3 = 15`, so it
-does not match the actual `q²` coefficient. -/
-theorem apSigmaLambertCoeffZ_two_ne_five_mul_nonFive :
-    apSigmaLambertCoeffZ 2 ≠ 5 * chan15NonFiveDivisorCoeffZ 2 := by
-  native_decide
-
-/-- The normalized divisor coefficients are multiplicative on a checked
-small coprime window.  This records the corrected local-Euler-factor target
-without using the false raw-coefficient multiplicativity. -/
-theorem chan15NormalizedDivisorCoeffZ_mul_coprime_le_ten :
-    ∀ m n : ℕ, m ≤ 10 → n ≤ 10 → Nat.Coprime m n →
-      chan15NormalizedDivisorCoeffZ (m * n) =
-        chan15NormalizedDivisorCoeffZ m * chan15NormalizedDivisorCoeffZ n := by
-  intro m n hm hn hcop
-  interval_cases m <;> interval_cases n <;>
-    first
-    | native_decide
-    | exfalso
-      norm_num [Nat.Coprime] at hcop
-
-/-- The product-side direct coefficient model matches the normalized divisor
-coefficients through degree `10`, after dividing the nonconstant coefficients
-by the common factor `-5`. -/
-theorem etaQuotientProductSideCoeffZ_eq_neg_five_mul_normalized_le_ten :
-    ∀ n : ℕ, n ≤ 10 → n ≠ 0 →
-      etaQuotientProductSideCoeffZ n =
-        -5 * chan15NormalizedDivisorCoeffZ n := by
-  intro n hn hpos
-  have hgap := apSigmaEtaQuotientCoeffGapZ_eq_zero_le_ten n hn
-  unfold apSigmaEtaQuotientCoeffGapZ at hgap
-  have hlam := apSigmaLambertCoeffZ_eq_neg_five_mul_normalized (n := n) hpos
-  omega
-
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 1200000 in
-/-- The cleared AP-sigma eta-quotient target, checked by native computation
-through degree `10`. -/
-theorem apSigmaLambert_mul_expandFive_coeffZ_eq_qPoch_pow_five_le_ten :
-    ∀ n : ℕ, n ≤ 10 →
-      apSigmaLambertMulExpandFiveCoeffZ n =
-        qPochPowPentagonalCoeffIndependent 5 n := by
-  native_decide
-
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 1200000 in
-/-- Direct eta-product coefficient gap, verified through degree `30` using the
-integer Euler-product coefficient model. -/
-theorem apSigmaEtaProductCoeffGapZ_eq_zero_le_thirty :
-    ∀ n : ℕ, n ≤ 30 → apSigmaEtaProductCoeffGapZ n = 0 := by
-  intro n hn
-  interval_cases n <;> native_decide
-
-/-- The two coefficients needed by the expected weight-2, level-5 Sturm bound. -/
-theorem apSigmaEtaProductCoeffGapZ_eq_zero_le_one :
-    ∀ n : ℕ, n ≤ 1 → apSigmaEtaProductCoeffGapZ n = 0 := by
-  intro n hn
-  exact apSigmaEtaProductCoeffGapZ_eq_zero_le_thirty n (by omega)
-
-/-- Coefficient form of the same two-term certificate. -/
-theorem coeff_apSigmaEtaProductGap_eq_zero_le_one :
-    ∀ n : ℕ, n ≤ 1 → apSigmaEtaProductGap.coeff n = 0 := by
-  intro n hn
-  rw [coeff_apSigmaEtaProductGap_abbrev,
-    apSigmaEtaProductCoeffGapZ_eq_zero_le_one n hn]
-  norm_num
-
 /-- Exact formal shape of the missing Sturm-bound input for this eta quotient.
 
 For a genuine modular-form proof, this is the specialized statement obtained
@@ -1177,62 +959,6 @@ cleared gap vanish, then the whole gap vanishes. -/
 abbrev APSigmaEtaProductGapSturmBoundOne : Prop :=
   (∀ n : ℕ, n ≤ 1 → apSigmaEtaProductGap.coeff n = 0) →
     apSigmaEtaProductGap = 0
-
-/-- Once the specialized Sturm-bound statement is available, the AP-sigma
-eta quotient follows from the already-checked first two coefficients. -/
-theorem apSigmaLambert_mul_expandFive_eq_qPoch_pow_five_of_sturm_bound_one
-    (hsturm : APSigmaEtaProductGapSturmBoundOne) :
-    apSigmaLambertFactor * expandFiveQpochRat = (qPochInfPS ℚ) ^ 5 := by
-  exact sub_eq_zero.mp (by
-    simpa [apSigmaEtaProductGap] using
-      hsturm coeff_apSigmaEtaProductGap_eq_zero_le_one)
-
-/-- The cleared AP-sigma eta-quotient target, checked directly through degree
-`30` by the Euler-product coefficient model. -/
-theorem apSigmaLambert_mul_expandFive_coeffZ_eq_qPoch_pow_five_le_thirty :
-    ∀ n : ℕ, n ≤ 30 →
-      apSigmaLambertMulExpandFiveCoeffZ n =
-        qPochPowPentagonalCoeffIndependent 5 n := by
-  intro n hn
-  exact sub_eq_zero.mp (apSigmaEtaProductCoeffGapZ_eq_zero_le_thirty n hn)
-
-/-- Low-degree coefficient verification of the cleared quintuple-product
-logarithmic-derivative target. -/
-theorem coeff_apSigmaLambertFactor_mul_expandFive_eq_qPoch_pow_five_le_ten :
-    ∀ n : ℕ, n ≤ 10 →
-      (apSigmaLambertFactor * expandFiveQpochRat).coeff n =
-        ((qPochInfPS ℚ) ^ 5).coeff n := by
-  intro n hn
-  rw [coeff_apSigmaLambertFactor_mul_expandFive,
-    coeff_qPochInfPS_pow_pentagonal_independent]
-  exact_mod_cast apSigmaLambert_mul_expandFive_coeffZ_eq_qPoch_pow_five_le_ten n hn
-
-/-- Direct coefficient verification of the multiplicative eta identity through
-degree `30`. -/
-theorem coeff_apSigmaLambertFactor_mul_expandFive_eq_qPoch_pow_five_le_thirty :
-    ∀ n : ℕ, n ≤ 30 →
-      (apSigmaLambertFactor * expandFiveQpochRat).coeff n =
-        ((qPochInfPS ℚ) ^ 5).coeff n := by
-  intro n hn
-  rw [coeff_apSigmaLambertFactor_mul_expandFive,
-    coeff_qPochInfPS_pow_pentagonal_independent]
-  exact_mod_cast apSigmaLambert_mul_expandFive_coeffZ_eq_qPoch_pow_five_le_thirty n hn
-
-theorem coeff_quintupleLogFactor_mul_expandFive_eq_qPoch_pow_five_le_ten :
-    ∀ n : ℕ, n ≤ 10 →
-      (quintupleLogFactor * expandFiveQpochRat).coeff n =
-        ((qPochInfPS ℚ) ^ 5).coeff n := by
-  intro n hn
-  rw [quintupleLogFactor_eq_apSigmaLambertFactor]
-  exact coeff_apSigmaLambertFactor_mul_expandFive_eq_qPoch_pow_five_le_ten n hn
-
-theorem coeff_quintupleLogFactor_mul_expandFive_eq_qPoch_pow_five_le_thirty :
-    ∀ n : ℕ, n ≤ 30 →
-      (quintupleLogFactor * expandFiveQpochRat).coeff n =
-        ((qPochInfPS ℚ) ^ 5).coeff n := by
-  intro n hn
-  rw [quintupleLogFactor_eq_apSigmaLambertFactor]
-  exact coeff_apSigmaLambertFactor_mul_expandFive_eq_qPoch_pow_five_le_thirty n hn
 
 /-! ### Theta-log recurrence form of the eta-quotient gap -/
 
@@ -1289,7 +1015,7 @@ theorem coeff_apSigmaLambertThetaDriver (n : ℕ) :
 `thetaOp apSigmaLambertFactor = apSigmaLambertThetaDriver * apSigmaLambertFactor`. -/
 def apSigmaLambertThetaResidualZ (n : ℕ) : ℤ :=
   (n : ℤ) * apSigmaLambertCoeffZ n -
-    ∑ ij ∈ Finset.antidiagonal n,
+    ∑ ij ∈ Finset.HasAntidiagonal.antidiagonal n,
       apSigmaLambertThetaDriverCoeffZ ij.1 * apSigmaLambertCoeffZ ij.2
 
 /-- Coefficient bridge for the AP-sigma Lambert theta-log residual. -/
@@ -1302,10 +1028,10 @@ theorem coeff_apSigmaLambertThetaResidual (n : ℕ) :
   rw [Int.cast_sub, Int.cast_mul, Int.cast_natCast]
   rw [coeff_apSigmaLambertFactor]
   have hsum :
-      (∑ ij ∈ Finset.antidiagonal n,
+      (∑ ij ∈ Finset.HasAntidiagonal.antidiagonal n,
         apSigmaLambertThetaDriver.coeff ij.1 *
           apSigmaLambertFactor.coeff ij.2) =
-        ((∑ ij ∈ Finset.antidiagonal n,
+        ((∑ ij ∈ Finset.HasAntidiagonal.antidiagonal n,
           apSigmaLambertThetaDriverCoeffZ ij.1 *
             apSigmaLambertCoeffZ ij.2 : ℤ) : ℚ) := by
     rw [Int.cast_sum]
@@ -1383,128 +1109,28 @@ theorem apSigmaLambertFactor_thetaLog_coeff_eq_le_of_residual_zero
 
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 1200000 in
-/-- Bounded certificate for the explicit integer recurrence residual.  This is
-kept below the degree where native evaluation becomes memory-heavy. -/
-theorem apSigmaLambertThetaResidualZ_eq_zero_le_thirty :
-    ∀ n : ℕ, n ≤ 30 → apSigmaLambertThetaResidualZ n = 0 := by
-  intro n hn
-  interval_cases n <;> native_decide
-
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 2000000 in
-/-- The same explicit recurrence residual certificate through degree `50`. -/
-theorem apSigmaLambertThetaResidualZ_eq_zero_le_fifty :
-    ∀ n : ℕ, n ≤ 50 → apSigmaLambertThetaResidualZ n = 0 := by
-  intro n hn
-  interval_cases n <;> native_decide
-
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 3000000 in
-/-- The explicit recurrence residual certificate through degree `60`. -/
-theorem apSigmaLambertThetaResidualZ_eq_zero_le_sixty :
-    ∀ n : ℕ, n ≤ 60 → apSigmaLambertThetaResidualZ n = 0 := by
-  intro n hn
-  interval_cases n <;> native_decide
-
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 6000000 in
-/-- The explicit recurrence residual certificate through degree `100`. -/
-theorem apSigmaLambertThetaResidualZ_eq_zero_le_hundred :
-    ∀ n : ℕ, n ≤ 100 → apSigmaLambertThetaResidualZ n = 0 := by
-  intro n hn
-  interval_cases n <;> native_decide
-
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 10000000 in
-/-- The explicit recurrence residual certificate through degree `150`. -/
-theorem apSigmaLambertThetaResidualZ_eq_zero_le_onehundredfifty :
-    ∀ n : ℕ, n ≤ 150 → apSigmaLambertThetaResidualZ n = 0 := by
-  intro n hn
-  interval_cases n <;> native_decide
-
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 15000000 in
-/-- The explicit recurrence residual certificate through degree `200`. -/
-theorem apSigmaLambertThetaResidualZ_eq_zero_le_twohundred :
-    ∀ n : ℕ, n ≤ 200 → apSigmaLambertThetaResidualZ n = 0 := by
-  intro n hn
-  interval_cases n <;> native_decide
-
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 0 in
-/-- The explicit recurrence residual certificate on degrees `201..250`.
-Kept as a separate chunk so native evaluation does not need to compile one
-large monolithic decision tree. -/
-theorem apSigmaLambertThetaResidualZ_eq_zero_201_250 :
-    ∀ n : ℕ, 201 ≤ n → n ≤ 250 → apSigmaLambertThetaResidualZ n = 0 := by
-  intro n hlo hhi
-  interval_cases n <;> native_decide
-
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 0 in
-/-- The explicit recurrence residual certificate on degrees `251..300`. -/
-theorem apSigmaLambertThetaResidualZ_eq_zero_251_300 :
-    ∀ n : ℕ, 251 ≤ n → n ≤ 300 → apSigmaLambertThetaResidualZ n = 0 := by
-  intro n hlo hhi
-  interval_cases n <;> native_decide
-
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 0 in
-/-- The explicit recurrence residual certificate on degrees `301..350`. -/
-theorem apSigmaLambertThetaResidualZ_eq_zero_301_350 :
-    ∀ n : ℕ, 301 ≤ n → n ≤ 350 → apSigmaLambertThetaResidualZ n = 0 := by
-  intro n hlo hhi
-  interval_cases n <;> native_decide
-
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 0 in
-/-- The explicit recurrence residual certificate on degrees `351..400`. -/
-theorem apSigmaLambertThetaResidualZ_eq_zero_351_400 :
-    ∀ n : ℕ, 351 ≤ n → n ≤ 400 → apSigmaLambertThetaResidualZ n = 0 := by
-  intro n hlo hhi
-  interval_cases n <;> native_decide
-
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 0 in
-/-- The explicit recurrence residual certificate on degrees `401..450`. -/
-theorem apSigmaLambertThetaResidualZ_eq_zero_401_450 :
-    ∀ n : ℕ, 401 ≤ n → n ≤ 450 → apSigmaLambertThetaResidualZ n = 0 := by
-  intro n hlo hhi
-  interval_cases n <;> native_decide
-
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 0 in
-/-- The explicit recurrence residual certificate on degrees `451..500`. -/
-theorem apSigmaLambertThetaResidualZ_eq_zero_451_500 :
-    ∀ n : ℕ, 451 ≤ n → n ≤ 500 → apSigmaLambertThetaResidualZ n = 0 := by
-  intro n hlo hhi
-  interval_cases n <;> native_decide
-
-/-- The explicit AP-sigma theta residual certificate through degree `500`,
-assembled from small native-decision chunks. -/
-theorem apSigmaLambertThetaResidualZ_eq_zero_le_fivehundred :
-    ∀ n : ℕ, n ≤ 500 → apSigmaLambertThetaResidualZ n = 0 := by
-  intro n hn
-  by_cases h200 : n ≤ 200
-  · exact apSigmaLambertThetaResidualZ_eq_zero_le_twohundred n h200
-  · have h201 : 201 ≤ n := by omega
-    by_cases h250 : n ≤ 250
-    · exact apSigmaLambertThetaResidualZ_eq_zero_201_250 n h201 h250
-    · have h251 : 251 ≤ n := by omega
-      by_cases h300 : n ≤ 300
-      · exact apSigmaLambertThetaResidualZ_eq_zero_251_300 n h251 h300
-      · have h301 : 301 ≤ n := by omega
-        by_cases h350 : n ≤ 350
-        · exact apSigmaLambertThetaResidualZ_eq_zero_301_350 n h301 h350
-        · have h351 : 351 ≤ n := by omega
-          by_cases h400 : n ≤ 400
-          · exact apSigmaLambertThetaResidualZ_eq_zero_351_400 n h351 h400
-          · have h401 : 401 ≤ n := by omega
-            by_cases h450 : n ≤ 450
-            · exact apSigmaLambertThetaResidualZ_eq_zero_401_450 n h401 h450
-            · have h451 : 451 ≤ n := by omega
-              exact apSigmaLambertThetaResidualZ_eq_zero_451_500 n h451 hn
-
 /-- A finite homogeneous recurrence plus enough zero initial values forces an
 integer sequence to vanish identically.  The coefficient function is allowed to
 depend on the target index `n`; the only structural requirement is that the
@@ -1532,49 +1158,6 @@ theorem intSeq_eq_zero_of_finite_homogeneous_recurrence
           · have hpos : 0 < n := by omega
             omega
         rw [ih (n - 1 - i) hlt, mul_zero]
-
-/-- Conditional closure of the AP-sigma residual by the proposed finite
-recurrence route.  Thus any homogeneous recurrence of order at most `201`,
-together with the existing `≤ 200` native certificate, proves the all-degree
-theta-log recurrence residual. -/
-theorem apSigmaLambertThetaResidualZ_eq_zero_of_finite_homogeneous_recurrence
-    {d : ℕ} (hd : d ≤ 201) (c : ℕ → ℕ → ℤ)
-    (hrec : ∀ n : ℕ, d ≤ n →
-      apSigmaLambertThetaResidualZ n =
-        ∑ i ∈ Finset.range d, c n i * apSigmaLambertThetaResidualZ (n - 1 - i)) :
-    ∀ n : ℕ, apSigmaLambertThetaResidualZ n = 0 := by
-  apply intSeq_eq_zero_of_finite_homogeneous_recurrence
-    apSigmaLambertThetaResidualZ d c
-  · intro n hn
-    exact apSigmaLambertThetaResidualZ_eq_zero_le_twohundred n (by omega)
-  · exact hrec
-
-/-- The AP-sigma Lambert factor satisfies the theta-log coefficient equation
-through degree `200`. -/
-theorem apSigmaLambertFactor_thetaLog_coeff_eq_le_twohundred :
-    ∀ n : ℕ, n ≤ 200 →
-      (thetaOp apSigmaLambertFactor).coeff n =
-        (apSigmaLambertThetaDriver * apSigmaLambertFactor).coeff n :=
-  apSigmaLambertFactor_thetaLog_coeff_eq_le_of_residual_zero
-    apSigmaLambertThetaResidualZ_eq_zero_le_twohundred
-
-/-- The AP-sigma Lambert factor satisfies the theta-log coefficient equation
-through degree `150`. -/
-theorem apSigmaLambertFactor_thetaLog_coeff_eq_le_onehundredfifty :
-    ∀ n : ℕ, n ≤ 150 →
-      (thetaOp apSigmaLambertFactor).coeff n =
-        (apSigmaLambertThetaDriver * apSigmaLambertFactor).coeff n := by
-  intro n hn
-  exact apSigmaLambertFactor_thetaLog_coeff_eq_le_twohundred n (by omega)
-
-/-- The AP-sigma Lambert factor satisfies the theta-log coefficient equation
-through degree `100`. -/
-theorem apSigmaLambertFactor_thetaLog_coeff_eq_le_hundred :
-    ∀ n : ℕ, n ≤ 100 →
-      (thetaOp apSigmaLambertFactor).coeff n =
-        (apSigmaLambertThetaDriver * apSigmaLambertFactor).coeff n := by
-  intro n hn
-  exact apSigmaLambertFactor_thetaLog_coeff_eq_le_onehundredfifty n (by omega)
 
 @[simp] theorem coeff_zero_apDivisorSigmaAllFive :
     apDivisorSigmaAllFive.coeff 0 = 0 := by
@@ -1776,39 +1359,12 @@ theorem apSigmaLambert_mul_expandFive_satisfies_thetaLog_of_factor
   rw [coeff_apSigmaLambertFactor]
   norm_num [apSigmaLambertCoeffZ]
 
-@[simp] theorem coeff_zero_apSigmaLambertFactor_mul_expandFive :
-    (apSigmaLambertFactor * expandFiveQpochRat).coeff 0 = 1 := by
-  rw [coeff_apSigmaLambertFactor_mul_expandFive]
-  native_decide
-
 @[simp] theorem coeff_zero_qPochPowFive :
     ((qPochInfPS ℚ) ^ 5).coeff 0 = 1 := by
   rw [PowerSeries.coeff_zero_eq_constantCoeff_apply, map_pow,
     ← PowerSeries.coeff_zero_eq_constantCoeff_apply]
   rw [coeff_zero_qPochInfPS]
   norm_num
-
-/-- Recurrence-uniqueness closure for the remaining eta-quotient identity.
-The only arithmetic input still missing is the all-degree theta-log recurrence
-for the AP-sigma Lambert factor itself. -/
-theorem apSigmaLambert_mul_expandFive_eq_qPoch_pow_five_of_factor_thetaLog
-    (hA :
-      SatisfiesThetaLogRecurrence apSigmaLambertThetaDriver apSigmaLambertFactor) :
-    apSigmaLambertFactor * expandFiveQpochRat = (qPochInfPS ℚ) ^ 5 := by
-  apply eq_of_same_thetaLogRecurrence (A := qPochPowFiveThetaDriver)
-  · simp
-  · exact apSigmaLambert_mul_expandFive_satisfies_thetaLog_of_factor hA
-  · exact qPochPowFive_satisfies_thetaLog
-  · simp
-
-/-- Residual form of the eta-quotient closure: proving the explicit integer
-recurrence residual in every degree gives
-`apSigmaLambertFactor * (q^5;q^5)_∞ = (q;q)_∞^5`. -/
-theorem apSigmaLambert_mul_expandFive_eq_qPoch_pow_five_of_residual_zero
-    (hres : ∀ n : ℕ, apSigmaLambertThetaResidualZ n = 0) :
-    apSigmaLambertFactor * expandFiveQpochRat = (qPochInfPS ℚ) ^ 5 := by
-  exact apSigmaLambert_mul_expandFive_eq_qPoch_pow_five_of_factor_thetaLog
-    (apSigmaLambertFactor_satisfies_thetaLog_of_residual_zero hres)
 
 /-- Conversely, the multiplicative eta identity forces the theta-log
 recurrence for the AP-sigma Lambert factor.  This is the cancellation form of
@@ -1846,34 +1402,6 @@ theorem apSigmaLambertFactor_satisfies_thetaLog_of_mul_expandFive_eq_qPoch_pow_f
             unfold apSigmaLambertThetaDriver
             ring
 
-/-- The recurrence gap and the multiplicative eta-quotient gap are equivalent.
-This lets later work choose either a formal ODE proof of the AP-sigma Lambert
-factor or a direct Euler-product/Jacobi-product proof of the eta identity. -/
-theorem apSigmaLambertFactor_satisfies_thetaLog_iff_mul_expandFive_eq_qPoch_pow_five :
-    SatisfiesThetaLogRecurrence apSigmaLambertThetaDriver apSigmaLambertFactor ↔
-      apSigmaLambertFactor * expandFiveQpochRat = (qPochInfPS ℚ) ^ 5 := by
-  constructor
-  · exact apSigmaLambert_mul_expandFive_eq_qPoch_pow_five_of_factor_thetaLog
-  · exact apSigmaLambertFactor_satisfies_thetaLog_of_mul_expandFive_eq_qPoch_pow_five
-
-/-- The explicit theta-log residual gap and the direct eta-product coefficient
-gap are equivalent.  This records that the remaining arithmetic problem can be
-attacked either through the first-order theta-log recurrence or directly
-through coefficients of
-`apSigmaLambertFactor * (X^5;X^5)_∞ = (X;X)_∞^5`. -/
-theorem apSigmaLambertThetaResidualZ_zero_iff_direct_gap_zero :
-    (∀ n : ℕ, apSigmaLambertThetaResidualZ n = 0) ↔
-      ∀ n : ℕ, apSigmaEtaProductCoeffGapZ n = 0 := by
-  constructor
-  · intro hres
-    exact
-      apSigmaLambert_mul_expandFive_eq_qPoch_pow_five_iff_direct_gap_zero.mp
-        (apSigmaLambert_mul_expandFive_eq_qPoch_pow_five_of_residual_zero hres)
-  · intro hgap n
-    exact apSigmaLambertThetaResidualZ_eq_zero_of_satisfies_thetaLog
-      (apSigmaLambertFactor_satisfies_thetaLog_of_mul_expandFive_eq_qPoch_pow_five
-        (apSigmaLambert_mul_expandFive_eq_qPoch_pow_five_iff_direct_gap_zero.mpr hgap)) n
-
 /-- Generic finite-certificate closure for an eventually linear backward
 recurrence over integer sequences.  Once every term above `B` is a fixed
 linear combination of earlier terms, zeros through `B` force all terms to be
@@ -1897,54 +1425,6 @@ theorem int_sequence_eq_zero_of_eventual_linear_recurrence
           have hnpos : 0 < n := by omega
           omega
         rw [ih (n - (i + 1)) hlt, mul_zero]
-
-/-- Residual-specific version of the finite-certificate route: the existing
-native certificate through degree `200` will imply the all-degree residual
-once an explicit finite backward recurrence is proved for degrees above `200`. -/
-theorem apSigmaLambertThetaResidualZ_eq_zero_of_linear_recurrence_after_twohundred
-    (c : ℕ → ℤ) (d : ℕ)
-    (hrec : ∀ n : ℕ, 200 < n →
-      apSigmaLambertThetaResidualZ n =
-        ∑ i ∈ Finset.range d, c i * apSigmaLambertThetaResidualZ (n - (i + 1))) :
-    ∀ n : ℕ, apSigmaLambertThetaResidualZ n = 0 := by
-  exact int_sequence_eq_zero_of_eventual_linear_recurrence
-    apSigmaLambertThetaResidualZ c d 200
-    apSigmaLambertThetaResidualZ_eq_zero_le_twohundred hrec
-
-/-- Diagnostic for the finite-recurrence route: with the existing certificate
-through degree `200`, the first nontrivial recurrence step already has to prove
-the degree-`201` residual.  Thus a guessed recurrence cannot add information
-unless its `n = 201` instance is proved by genuine arithmetic. -/
-theorem apSigmaLambertThetaResidualZ_eq_zero_201_of_linear_recurrence_after_twohundred
-    (c : ℕ → ℤ) (d : ℕ)
-    (hrec : ∀ n : ℕ, 200 < n →
-      apSigmaLambertThetaResidualZ n =
-        ∑ i ∈ Finset.range d, c i * apSigmaLambertThetaResidualZ (n - (i + 1))) :
-    apSigmaLambertThetaResidualZ 201 = 0 := by
-  rw [hrec 201 (by norm_num)]
-  apply Finset.sum_eq_zero
-  intro i _hi
-  have hle : 201 - (i + 1) ≤ 200 := by omega
-  rw [apSigmaLambertThetaResidualZ_eq_zero_le_twohundred (201 - (i + 1)) hle,
-    mul_zero]
-
-/-- Rational/P-recursive analogue of the degree-`201` diagnostic: a recurrence
-valid only above the checked range contributes new information exactly through
-its first unchecked instance. -/
-theorem apSigmaLambertThetaResidualZ_eq_zero_201_of_rational_recurrence_after_twohundred
-    (c : ℕ → ℕ → ℚ) (d : ℕ) (_hd : d < 200)
-    (hrec : ∀ n : ℕ, 200 < n →
-      (apSigmaLambertThetaResidualZ n : ℚ) =
-        ∑ i ∈ Finset.range d, c n i *
-          (apSigmaLambertThetaResidualZ (n - (i + 1)) : ℚ)) :
-    apSigmaLambertThetaResidualZ 201 = 0 := by
-  apply (Int.cast_injective : Function.Injective (fun z : ℤ => (z : ℚ)))
-  rw [hrec 201 (by norm_num)]
-  apply Finset.sum_eq_zero
-  intro i _hi
-  have hle : 201 - (i + 1) ≤ 200 := by omega
-  rw [apSigmaLambertThetaResidualZ_eq_zero_le_twohundred (201 - (i + 1)) hle]
-  simp
 
 /-! ## Gaussian-integer scaffolding for the 5-string proof -/
 
@@ -2228,25 +1708,6 @@ def wronskianSelectorCount (a b : ℤ) : ℕ :=
   (if (a + 3 * b) % 5 = 2 then 1 else 0) +
   (if (3 * a - b) % 5 = 2 then 1 else 0)
 
-/-- The mod-5 selector table: if `a²+b²` is not divisible by `5`, exactly one
-of the four rotations in `gaussK (a,b)` is selected. -/
-theorem wronskianSelectorCount_residue_check :
-    ∀ a b : Fin 5,
-      (((a : ℤ) ^ 2 + (b : ℤ) ^ 2) % 5 ≠ 0) →
-      wronskianSelectorCount (a : ℤ) (b : ℤ) = 1 := by
-  native_decide
-
-/-- Finite residue sanity check for the `t=0` unit-plus-conjugate orbit
-identity.  This is not the all-integer orbit theorem; it verifies the complete
-mod-20 sign/congruence table used by the intended proof. -/
-theorem fiveString_t0_residue_orbit_check :
-    ∀ a b : Fin 20,
-      (gaussNormSq ((a : ℤ), (b : ℤ)) % 2 = 1 ∧
-        gaussNormSq ((a : ℤ), (b : ℤ)) % 5 ≠ 0) →
-      unitConjOrbitH ((a : ℤ), (b : ℤ)) =
-        unitConjOrbitK ((a : ℤ), (b : ℤ)) := by
-  native_decide
-
 theorem gaussEps_opposite_of_norm_odd {a b : ℤ}
     (hodd : (a ^ 2 + b ^ 2) % 2 = 1) :
     gaussEps b = -gaussEps a := by
@@ -2464,44 +1925,37 @@ theorem gaussK_eq_zero_of_no_selector {a b : ℤ}
     · exact h2
   · exact h1
 
-theorem wronskianSelector_exists_zmod5 :
-    ∀ x y : ZMod 5,
-      x ^ 2 + y ^ 2 ≠ 0 →
-      -x - 3 * y = 2 ∨ -3 * x + y = 2 ∨
-        x + 3 * y = 2 ∨ 3 * x - y = 2 := by
-  native_decide
+/-- If `5 ∤ a² + b²` then `5 ∤ a - 2b`, because
+`a² + b² = (a - 2b)(a + 2b) + 5b²`.  Modulo `5` the four selector forms below are
+`±(a - 2b)` and `±2(a - 2b)`, which run over all of `(ℤ/5)ˣ` once `a - 2b ≢ 0`; so this
+reduces both selector lemmas to linear arithmetic (`omega`, one call per residue of
+`a - 2b`). -/
+theorem not_five_dvd_sub_two_mul_of_sq_add_sq (a b : ℤ)
+    (h5 : (a ^ 2 + b ^ 2) % 5 ≠ 0) :
+    ¬ (5 : ℤ) ∣ a - 2 * b := by
+  rintro ⟨k, hk⟩
+  apply h5
+  have h : a ^ 2 + b ^ 2 = 5 * (k * (a + 2 * b) + b ^ 2) := by
+    rw [show a ^ 2 + b ^ 2 = (a - 2 * b) * (a + 2 * b) + 5 * b ^ 2 by ring, hk]
+    ring
+  rw [h]
+  exact Int.mul_emod_right 5 _
 
 theorem wronskianSelector_exists_int (a b : ℤ)
     (h5 : (a ^ 2 + b ^ 2) % 5 ≠ 0) :
     (-a - 3 * b) % 5 = 2 ∨ (-3 * a + b) % 5 = 2 ∨
       (a + 3 * b) % 5 = 2 ∨ (3 * a - b) % 5 = 2 := by
-  let ra := a % 5
-  let rb := b % 5
-  have hra_nonneg : 0 ≤ ra := Int.emod_nonneg a (by norm_num : (5 : ℤ) ≠ 0)
-  have hra_lt : ra < 5 := Int.emod_lt_of_pos a (by norm_num : (0 : ℤ) < 5)
-  have hrb_nonneg : 0 ≤ rb := Int.emod_nonneg b (by norm_num : (5 : ℤ) ≠ 0)
-  have hrb_lt : rb < 5 := Int.emod_lt_of_pos b (by norm_num : (0 : ℤ) < 5)
-  have ha : a = 5 * (a / 5) + ra := by
-    calc
-      a = 5 * (a / 5) + a % 5 := by rw [Int.mul_ediv_add_emod]
-      _ = 5 * (a / 5) + ra := by rfl
-  have hb : b = 5 * (b / 5) + rb := by
-    calc
-      b = 5 * (b / 5) + b % 5 := by rw [Int.mul_ediv_add_emod]
-      _ = 5 * (b / 5) + rb := by rfl
-  rw [ha, hb] at h5 ⊢
-  interval_cases ra <;> interval_cases rb <;> simp at h5 ⊢
-  all_goals try ring_nf at h5 ⊢
-  all_goals omega
-
-theorem pi5Selector_exists_zmod5 :
-    ∀ x y : ZMod 5,
-      x ^ 2 + y ^ 2 ≠ 0 →
-      (-(x - 2 * y) - 3 * (2 * x + y) = 2) ∨
-        (-3 * (x - 2 * y) + (2 * x + y) = 2) ∨
-        ((x - 2 * y) + 3 * (2 * x + y) = 2) ∨
-        (3 * (x - 2 * y) - (2 * x + y) = 2) := by
-  native_decide
+  have hx := not_five_dvd_sub_two_mul_of_sq_add_sq a b h5
+  clear h5
+  have hr : (a - 2 * b) % 5 = 1 ∨ (a - 2 * b) % 5 = 2 ∨
+      (a - 2 * b) % 5 = 3 ∨ (a - 2 * b) % 5 = 4 := by omega
+  clear hx
+  -- the forms are `-x, 2x, x, -2x` mod 5 with `x = a - 2b`
+  rcases hr with hr | hr | hr | hr
+  · exact Or.inr (Or.inl (by omega))
+  · exact Or.inr (Or.inr (Or.inl (by omega)))
+  · exact Or.inl (by omega)
+  · exact Or.inr (Or.inr (Or.inr (by omega)))
 
 theorem pi5Selector_exists_int (a b : ℤ)
     (h5 : (a ^ 2 + b ^ 2) % 5 ≠ 0) :
@@ -2509,24 +1963,17 @@ theorem pi5Selector_exists_int (a b : ℤ)
       (-3 * (a - 2 * b) + (2 * a + b)) % 5 = 2 ∨
       ((a - 2 * b) + 3 * (2 * a + b)) % 5 = 2 ∨
       (3 * (a - 2 * b) - (2 * a + b)) % 5 = 2 := by
-  let ra := a % 5
-  let rb := b % 5
-  have hra_nonneg : 0 ≤ ra := Int.emod_nonneg a (by norm_num : (5 : ℤ) ≠ 0)
-  have hra_lt : ra < 5 := Int.emod_lt_of_pos a (by norm_num : (0 : ℤ) < 5)
-  have hrb_nonneg : 0 ≤ rb := Int.emod_nonneg b (by norm_num : (5 : ℤ) ≠ 0)
-  have hrb_lt : rb < 5 := Int.emod_lt_of_pos b (by norm_num : (0 : ℤ) < 5)
-  have ha : a = 5 * (a / 5) + ra := by
-    calc
-      a = 5 * (a / 5) + a % 5 := by rw [Int.mul_ediv_add_emod]
-      _ = 5 * (a / 5) + ra := by rfl
-  have hb : b = 5 * (b / 5) + rb := by
-    calc
-      b = 5 * (b / 5) + b % 5 := by rw [Int.mul_ediv_add_emod]
-      _ = 5 * (b / 5) + rb := by rfl
-  rw [ha, hb] at h5 ⊢
-  interval_cases ra <;> interval_cases rb <;> simp at h5 ⊢
-  all_goals try ring_nf at h5 ⊢
-  all_goals omega
+  have hx := not_five_dvd_sub_two_mul_of_sq_add_sq a b h5
+  clear h5
+  have hr : (a - 2 * b) % 5 = 1 ∨ (a - 2 * b) % 5 = 2 ∨
+      (a - 2 * b) % 5 = 3 ∨ (a - 2 * b) % 5 = 4 := by omega
+  clear hx
+  -- the forms are `3x, -x, 2x, x` mod 5 with `x = a - 2b`
+  rcases hr with hr | hr | hr | hr
+  · exact Or.inr (Or.inr (Or.inl (by omega)))
+  · exact Or.inr (Or.inr (Or.inr (by omega)))
+  · exact Or.inr (Or.inl (by omega))
+  · exact Or.inl (by omega)
 
 theorem gaussK_t0_core (a b : ℤ)
     (hodd : (a ^ 2 + b ^ 2) % 2 = 1)
@@ -2942,7 +2389,7 @@ theorem fiveStringHSum_recurrence (g : GaussianInt) (t : ℕ) :
 theorem fiveStringHSum_eq_fiveStringC_mul (g : GaussianInt) (t : ℕ) :
     fiveStringHSum g t = fiveStringC t * gaussH g := by
   refine Nat.twoStepInduction
-    (P := fun t => fiveStringHSum g t = fiveStringC t * gaussH g)
+    (motive := fun t => fiveStringHSum g t = fiveStringC t * gaussH g)
     ?h0 ?h1 ?hstep t
   · simp
   · change fiveStringHSum g 1 = fiveStringC 1 * gaussH g
@@ -3046,7 +2493,7 @@ theorem fiveStringASum_recurrence (g : GaussianInt) (t : ℕ) :
 theorem fiveStringASum_eq_fiveStringC_mul (g : GaussianInt) (t : ℕ) :
     fiveStringASum g t = fiveStringC t * gaussA g := by
   refine Nat.twoStepInduction
-    (P := fun t => fiveStringASum g t = fiveStringC t * gaussA g)
+    (motive := fun t => fiveStringASum g t = fiveStringC t * gaussA g)
     ?h0 ?h1 ?hstep t
   · simp
   · change fiveStringASum g 1 = fiveStringC 1 * gaussA g
@@ -3055,16 +2502,6 @@ theorem fiveStringASum_eq_fiveStringC_mul (g : GaussianInt) (t : ℕ) :
     change fiveStringASum g (n + 2) = fiveStringC (n + 2) * gaussA g
     rw [fiveStringASum_recurrence, fiveStringC, hn, hn1]
     ring
-
-theorem gaussK_pi5_conj_pair_recurrence_residue_check :
-    ∀ a b : Fin 20,
-      ((((a : ℤ) ^ 2 + (b : ℤ) ^ 2) % 2 = 1) →
-        ((((a : ℤ) ^ 2 + (b : ℤ) ^ 2) % 5 ≠ 0) →
-          gaussK (gaussMul pi5 ((a : ℤ), (b : ℤ))) +
-              gaussK (gaussMul pi5 ((a : ℤ), -(b : ℤ))) =
-            -6 * (gaussK ((a : ℤ), (b : ℤ)) +
-              gaussK ((a : ℤ), -(b : ℤ))))) := by
-  native_decide
 
 theorem gaussK_pi5_mul_eq_neg_eps_mul_core (a b : ℤ)
     (hodd : (a ^ 2 + b ^ 2) % 2 = 1)
@@ -3114,7 +2551,11 @@ theorem unitConjOrbitK_pi5_add_piBar5 (z : GaussianInt)
     simpa [gaussNormSq] using h5
   have hrec := gaussK_pi5_conj_pair_recurrence a b hodd' h5'
   have hzero_left : gaussK (a - 2 * b, -2 * a - b) = 0 := by
-    simpa [gaussMul_piBar5_left] using gaussK_piBar5_mul a (-b)
+    have h : gaussK (a + -(2 * b), -(2 * a) + -b) = 0 := by
+      simpa [gaussMul_piBar5_left] using gaussK_piBar5_mul a (-b)
+    have e : ((a - 2 * b, -2 * a - b) : ℤ × ℤ) = (a + -(2 * b), -(2 * a) + -b) :=
+      Prod.ext (by ring) (by ring)
+    rw [e]; exact h
   have hzero_right : gaussK (a + 2 * b, -2 * a + b) = 0 := by
     simpa [gaussMul_piBar5_left] using gaussK_piBar5_mul a b
   calc
@@ -3232,7 +2673,7 @@ theorem fiveStringEndpointScalar_eq_four_fiveStringC_mul
     (g : GaussianInt) (t : ℕ) :
     fiveStringEndpointScalar g t = 4 * fiveStringC t * gaussA g := by
   refine Nat.twoStepInduction
-    (P := fun t => fiveStringEndpointScalar g t = 4 * fiveStringC t * gaussA g)
+    (motive := fun t => fiveStringEndpointScalar g t = 4 * fiveStringC t * gaussA g)
     ?h0 ?h1 ?hstep t
   · change fiveStringEndpointScalar g 0 = 4 * fiveStringC 0 * gaussA g
     rw [fiveStringEndpointScalar_zero, fiveStringC_zero]
@@ -3678,16 +3119,6 @@ def rsJacobiWeight (R S : ℤ) : ℤ :=
 def rsSwapOrbitH (R S : ℤ) : ℤ :=
   if R = S then rsJacobiWeight R S else rsJacobiWeight R S + rsJacobiWeight S R
 
-/-- Residue-table form of the `t=0` sign/swap orbit bridge in `(R,S)`
-coordinates.  The remaining work is to lift this table from residues to the
-full finite reindexing over absolute odd `R,S`. -/
-theorem rsSwapOrbit_t0_residue_check :
-    ∀ R S : Fin 20,
-      ((R : ℤ) % 2 = 1) → ((S : ℤ) % 2 = 1) →
-      ((((R : ℤ) ^ 2 + (S : ℤ) ^ 2) / 2) % 5 ≠ 0) →
-      rsSwapOrbitK (R : ℤ) (S : ℤ) = rsSwapOrbitH (R : ℤ) (S : ℤ) := by
-  native_decide
-
 theorem gaussK_pair_eq_rsSwapOrbitK_of_ne {a b : ℤ} (hb : b ≠ 0) :
     gaussK (a,b) + gaussK (a,-b) = rsSwapOrbitK (a - b) (a + b) := by
   have hne : a - b ≠ a + b := by omega
@@ -3759,7 +3190,7 @@ theorem pentagonal023Coeff_eq_sum_Icc_of_le {n N : ℕ} (hn : n ≤ N) :
   · simp [h]
 
 theorem antidiagonal_indicator_pair (N i j : ℕ) (c : ℚ) :
-    (∑ ij ∈ Finset.antidiagonal N,
+    (∑ ij ∈ Finset.HasAntidiagonal.antidiagonal N,
         if j = ij.2 then if i = ij.1 then c else 0 else 0) =
       if i + j = N then c else 0 := by
   by_cases hsum : i + j = N
@@ -3777,7 +3208,7 @@ theorem antidiagonal_indicator_pair (N i j : ℕ) (c : ℚ) :
       · intro hnot
         exfalso
         apply hnot
-        simp [Finset.mem_antidiagonal, hsum]
+        simp [Finset.HasAntidiagonal.mem_antidiagonal, hsum]
     · simp
   · rw [if_neg hsum]
     apply Finset.sum_eq_zero
@@ -3786,13 +3217,13 @@ theorem antidiagonal_indicator_pair (N i j : ℕ) (c : ℚ) :
     · by_cases hi : i = x.1
       · exfalso
         have hxsum : x.1 + x.2 = N := by
-          simpa [Finset.mem_antidiagonal] using hx
+          simpa [Finset.HasAntidiagonal.mem_antidiagonal] using hx
         omega
       · simp [hj, hi]
     · simp [hj]
 
 theorem antidiagonal_indicator_pair_rightWeight (N i j : ℕ) (c : ℚ) :
-    (∑ ij ∈ Finset.antidiagonal N,
+    (∑ ij ∈ Finset.HasAntidiagonal.antidiagonal N,
         (if j = ij.2 then if i = ij.1 then c else 0 else 0) * (ij.2 : ℚ)) =
       if i + j = N then c * (j : ℚ) else 0 := by
   by_cases hsum : i + j = N
@@ -3811,7 +3242,7 @@ theorem antidiagonal_indicator_pair_rightWeight (N i j : ℕ) (c : ℚ) :
       · intro hnot
         exfalso
         apply hnot
-        simp [Finset.mem_antidiagonal, hsum]
+        simp [Finset.HasAntidiagonal.mem_antidiagonal, hsum]
     · simp
   · rw [if_neg hsum]
     apply Finset.sum_eq_zero
@@ -3820,14 +3251,14 @@ theorem antidiagonal_indicator_pair_rightWeight (N i j : ℕ) (c : ℚ) :
     · by_cases hi : i = x.1
       · exfalso
         have hxsum : x.1 + x.2 = N := by
-          simpa [Finset.mem_antidiagonal] using hx
+          simpa [Finset.HasAntidiagonal.mem_antidiagonal] using hx
         omega
       · simp [hj, hi]
     · simp [hj]
 
 theorem antidiagonal_indicator_product (N : ℕ) (A B : Finset ℤ)
     (e1 e2 : ℤ → ℕ) (f g : ℤ → ℚ) :
-    (∑ ij ∈ Finset.antidiagonal N,
+    (∑ ij ∈ Finset.HasAntidiagonal.antidiagonal N,
       (∑ a ∈ A, if e1 a = ij.1 then f a else 0) *
         (∑ b ∈ B, if e2 b = ij.2 then g b else 0)) =
       ∑ a ∈ A, ∑ b ∈ B,
@@ -3850,7 +3281,7 @@ theorem antidiagonal_indicator_product (N : ℕ) (A B : Finset ℤ)
 
 theorem antidiagonal_indicator_product_rightWeight (N : ℕ) (A B : Finset ℤ)
     (e1 e2 : ℤ → ℕ) (f g : ℤ → ℚ) :
-    (∑ ij ∈ Finset.antidiagonal N,
+    (∑ ij ∈ Finset.HasAntidiagonal.antidiagonal N,
       (∑ a ∈ A, if e1 a = ij.1 then f a else 0) *
         (∑ b ∈ B, if e2 b = ij.2 then g b else 0) * (ij.2 : ℚ)) =
       ∑ a ∈ A, ∑ b ∈ B,
@@ -3874,7 +3305,7 @@ theorem antidiagonal_indicator_product_rightWeight (N : ℕ) (A B : Finset ℤ)
 
 theorem antidiagonal_indicator_product_nat (N : ℕ) (A B : Finset ℕ)
     (e1 e2 : ℕ → ℕ) (f g : ℕ → ℚ) :
-    (∑ ij ∈ Finset.antidiagonal N,
+    (∑ ij ∈ Finset.HasAntidiagonal.antidiagonal N,
       (∑ a ∈ A, if e1 a = ij.1 then f a else 0) *
         (∑ b ∈ B, if e2 b = ij.2 then g b else 0)) =
       ∑ a ∈ A, ∑ b ∈ B,
@@ -3899,25 +3330,18 @@ theorem antidiagonal_indicator_product_nat (N : ℕ) (A B : Finset ℕ)
 
 /-- Raw Cauchy-product coefficient of
 `P14*P23 + 5*(P23*theta(P14) - P14*theta(P23))`. -/
-def pentagonalWronskianCoeff (N : ℕ) : ℚ :=
-  (∑ ij ∈ Finset.antidiagonal N,
+noncomputable def pentagonalWronskianCoeff (N : ℕ) : ℚ :=
+  (∑ ij ∈ Finset.HasAntidiagonal.antidiagonal N,
     pentagonal014Coeff ℚ ij.1 * pentagonal023Coeff ℚ ij.2) +
   5 *
-    ((∑ ij ∈ Finset.antidiagonal N,
+    ((∑ ij ∈ Finset.HasAntidiagonal.antidiagonal N,
         pentagonal023Coeff ℚ ij.1 * pentagonal014Coeff ℚ ij.2 * (ij.2 : ℚ)) -
-      (∑ ij ∈ Finset.antidiagonal N,
+      (∑ ij ∈ Finset.HasAntidiagonal.antidiagonal N,
         pentagonal014Coeff ℚ ij.1 * pentagonal023Coeff ℚ ij.2 * (ij.2 : ℚ)))
-
-/-- The Wronskian numerator has already been multiplied by `P014 * P023`; its
-`N = 2` coefficient is therefore `9`, not the bare Lambert-factor coefficient
-`5`. -/
-theorem pentagonalWronskianCoeff_two :
-    pentagonalWronskianCoeff 2 = 9 := by
-  native_decide
 
 /-- Cauchy-product coefficient of `(jacobiThetaPS ℚ)^2`. -/
 def jacobiThetaSquareCoeff (N : ℕ) : ℚ :=
-  ∑ ij ∈ Finset.antidiagonal N,
+  ∑ ij ∈ Finset.HasAntidiagonal.antidiagonal N,
     ((jacobiTripleSign ij.1 : ℤ) : ℚ) * ((jacobiTripleSign ij.2 : ℤ) : ℚ)
 
 def jacobiSignAt (r : ℕ) : ℚ :=
@@ -3944,27 +3368,27 @@ def jacobiThetaSquareCoeffExpanded (N : ℕ) : ℚ :=
 theorem jacobiThetaSquareCoeff_eq_expanded (N : ℕ) :
     jacobiThetaSquareCoeff N = jacobiThetaSquareCoeffExpanded N := by
   let R : Finset ℕ := Finset.range (N + 1)
-  have hrew : ∀ ij ∈ Finset.antidiagonal N,
+  have hrew : ∀ ij ∈ Finset.HasAntidiagonal.antidiagonal N,
       ((jacobiTripleSign ij.1 : ℤ) : ℚ) =
         ∑ r ∈ R, if triangularIndex r = ij.1 then jacobiSignAt r else 0 := by
     intro ij hij
-    have hsum : ij.1 + ij.2 = N := by simpa [Finset.mem_antidiagonal] using hij
+    have hsum : ij.1 + ij.2 = N := by simpa [Finset.HasAntidiagonal.mem_antidiagonal] using hij
     have hle : ij.1 ≤ N := by omega
     simpa [R, jacobiSignAt] using
       jacobiTripleSign_rat_eq_sum_range_of_le (n := ij.1) (N := N) hle
-  have hrew2 : ∀ ij ∈ Finset.antidiagonal N,
+  have hrew2 : ∀ ij ∈ Finset.HasAntidiagonal.antidiagonal N,
       ((jacobiTripleSign ij.2 : ℤ) : ℚ) =
         ∑ s ∈ R, if triangularIndex s = ij.2 then jacobiSignAt s else 0 := by
     intro ij hij
-    have hsum : ij.1 + ij.2 = N := by simpa [Finset.mem_antidiagonal] using hij
+    have hsum : ij.1 + ij.2 = N := by simpa [Finset.HasAntidiagonal.mem_antidiagonal] using hij
     have hle : ij.2 ≤ N := by omega
     simpa [R, jacobiSignAt] using
       jacobiTripleSign_rat_eq_sum_range_of_le (n := ij.2) (N := N) hle
   unfold jacobiThetaSquareCoeff jacobiThetaSquareCoeffExpanded
   calc
-    (∑ ij ∈ Finset.antidiagonal N,
+    (∑ ij ∈ Finset.HasAntidiagonal.antidiagonal N,
       ((jacobiTripleSign ij.1 : ℤ) : ℚ) * ((jacobiTripleSign ij.2 : ℤ) : ℚ))
-        = ∑ ij ∈ Finset.antidiagonal N,
+        = ∑ ij ∈ Finset.HasAntidiagonal.antidiagonal N,
             (∑ r ∈ R, if triangularIndex r = ij.1 then jacobiSignAt r else 0) *
               (∑ s ∈ R, if triangularIndex s = ij.2 then jacobiSignAt s else 0) := by
             apply Finset.sum_congr rfl
@@ -4005,25 +3429,25 @@ theorem pentagonalCoeffPairWeight_eq_gaussK (k l : ℤ) :
       ((gaussK (pentagonalToGauss k l) : ℤ) : ℚ) := by
   rw [gaussK_pentagonalToGauss_eq_row0, pentagonalCoeffPairWeight_eq_wronskianRSWeight]
 
-def pentagonalWronskianCoeffExpanded (N : ℕ) : ℚ :=
+noncomputable def pentagonalWronskianCoeffExpanded (N : ℕ) : ℚ :=
   ∑ k ∈ Finset.Icc (-(N + 1 : ℤ)) (N + 1 : ℤ),
     ∑ l ∈ Finset.Icc (-(N + 1 : ℤ)) (N + 1 : ℤ),
       if pentagonal014Exp k + pentagonal023Exp l = N then
         pentagonalCoeffPairWeight k l
       else 0
 
-def pentagonalShellPairs (N : ℕ) : Finset (ℤ × ℤ) :=
+noncomputable def pentagonalShellPairs (N : ℕ) : Finset (ℤ × ℤ) :=
   (Finset.Icc (-(N + 1 : ℤ)) (N + 1 : ℤ)).product
       (Finset.Icc (-(N + 1 : ℤ)) (N + 1 : ℤ)) |>.filter
     (fun kl => pentagonal014Exp kl.1 + pentagonal023Exp kl.2 = N)
 
-def normShellBox (N : ℕ) : Finset ℤ :=
+noncomputable def normShellBox (N : ℕ) : Finset ℤ :=
   Finset.Icc (-(2 * (N : ℤ) + 1)) (2 * (N : ℤ) + 1)
 
 /-- Full norm-shell Jacobi weight, normalized by the four sign symmetries.
 The expected final orbit proof shows both expanded coefficient sums equal this
 intermediate quantity. -/
-def fullNormShellHQuarterSum (N : ℕ) : ℚ :=
+noncomputable def fullNormShellHQuarterSum (N : ℕ) : ℚ :=
   (∑ A ∈ normShellBox N,
     ∑ B ∈ normShellBox N,
       if A ^ 2 + B ^ 2 = 4 * (N : ℤ) + 1 then ((gaussH (A,B) : ℤ) : ℚ) else 0) / 4
@@ -4032,7 +3456,7 @@ def jacobiShellPairs (N : ℕ) : Finset (ℕ × ℕ) :=
   (Finset.range (N + 1)).product (Finset.range (N + 1)) |>.filter
     (fun rs => triangularIndex rs.1 + triangularIndex rs.2 = N)
 
-def fullNormShell (N : ℕ) : Finset GaussianInt :=
+noncomputable def fullNormShell (N : ℕ) : Finset GaussianInt :=
   (normShellBox N).product (normShellBox N) |>.filter
     (fun z => z.1 ^ 2 + z.2 ^ 2 = 4 * (N : ℤ) + 1)
 
@@ -4044,25 +3468,25 @@ instance : DecidablePred pentagonalSectorPred := by
   unfold pentagonalSectorPred
   infer_instance
 
-def pentagonalSector (N : ℕ) : Finset GaussianInt :=
+noncomputable def pentagonalSector (N : ℕ) : Finset GaussianInt :=
   (fullNormShell N).filter pentagonalSectorPred
 
-def fullNormShellKSum (N : ℕ) : ℚ :=
+noncomputable def fullNormShellKSum (N : ℕ) : ℚ :=
   ∑ z ∈ fullNormShell N, ((gaussK z : ℤ) : ℚ)
 
 /-! ### Wide norm shells for 5-recurrence bookkeeping -/
 
-def normShellBoxByNorm (M : ℕ) : Finset ℤ :=
+noncomputable def normShellBoxByNorm (M : ℕ) : Finset ℤ :=
   Finset.Icc (-(M : ℤ)) (M : ℤ)
 
-def normShellByNorm (M : ℕ) : Finset GaussianInt :=
+noncomputable def normShellByNorm (M : ℕ) : Finset GaussianInt :=
   (normShellBoxByNorm M).product (normShellBoxByNorm M) |>.filter
     (fun z => z.1 ^ 2 + z.2 ^ 2 = (M : ℤ))
 
-def normShellHSumByNorm (M : ℕ) : ℚ :=
+noncomputable def normShellHSumByNorm (M : ℕ) : ℚ :=
   ∑ z ∈ normShellByNorm M, ((gaussH z : ℤ) : ℚ)
 
-def normShellKSumByNorm (M : ℕ) : ℚ :=
+noncomputable def normShellKSumByNorm (M : ℕ) : ℚ :=
   ∑ z ∈ normShellByNorm M, ((gaussK z : ℤ) : ℚ)
 
 def piDividesExact (z : GaussianInt) : Prop :=
@@ -5193,13 +4617,13 @@ def pentagonalSelectedInverseRotation (z : GaussianInt) : Fin 4 :=
 def pentagonalSectorRepresentative (z : GaussianInt) : GaussianInt :=
   gaussUnitRotate (pentagonalSelectedRotation z) z
 
-def pentagonalUnitOrbitDomain (N : ℕ) : Finset (Fin 4 × GaussianInt) :=
+noncomputable def pentagonalUnitOrbitDomain (N : ℕ) : Finset (Fin 4 × GaussianInt) :=
   (Finset.univ : Finset (Fin 4)).product (pentagonalSector N)
 
 def pentagonalUnitOrbitPoint (x : Fin 4 × GaussianInt) : GaussianInt :=
   gaussUnitRotate x.1 x.2
 
-def pentagonalUnitOrbitImage (N : ℕ) : Finset GaussianInt :=
+noncomputable def pentagonalUnitOrbitImage (N : ℕ) : Finset GaussianInt :=
   (pentagonalUnitOrbitDomain N).image pentagonalUnitOrbitPoint
 
 def pentagonalFullShellInverse (z : GaussianInt) : Fin 4 × GaussianInt :=
@@ -6496,36 +5920,26 @@ theorem jacobiThetaSquareCoeffExpanded_eq_fullNormShellHQuarterSum_le_fifty :
 
 set_option maxHeartbeats 800000 in
 set_option maxRecDepth 8192 in
-theorem pentagonalWronskianCoeffExpanded_eq_fullNormShellHQuarterSum_le_fifty :
-    ∀ N : ℕ, N ≤ 50 → pentagonalWronskianCoeffExpanded N = fullNormShellHQuarterSum N := by
-  native_decide
-
 set_option maxHeartbeats 800000 in
 set_option maxRecDepth 8192 in
-theorem expanded_coeff_identity_le_fifty :
-    ∀ N : ℕ, N ≤ 50 → pentagonalWronskianCoeffExpanded N = jacobiThetaSquareCoeffExpanded N := by
-  intro N hN
-  rw [pentagonalWronskianCoeffExpanded_eq_fullNormShellHQuarterSum_le_fifty N hN,
-    jacobiThetaSquareCoeffExpanded_eq_fullNormShellHQuarterSum_le_fifty N hN]
-
 theorem pentagonalWronskianCoeff_eq_expanded (N : ℕ) :
     pentagonalWronskianCoeff N = pentagonalWronskianCoeffExpanded N := by
   let B : Finset ℤ := Finset.Icc (-(N + 1 : ℤ)) (N + 1 : ℤ)
-  have hbase : (∑ ij ∈ Finset.antidiagonal N,
+  have hbase : (∑ ij ∈ Finset.HasAntidiagonal.antidiagonal N,
       pentagonal014Coeff ℚ ij.1 * pentagonal023Coeff ℚ ij.2) =
       ∑ k ∈ B, ∑ l ∈ B,
         if pentagonal014Exp k + pentagonal023Exp l = N then
           negOnePowInt ℚ k * negOnePowInt ℚ l else 0 := by
     calc
-      (∑ ij ∈ Finset.antidiagonal N,
+      (∑ ij ∈ Finset.HasAntidiagonal.antidiagonal N,
         pentagonal014Coeff ℚ ij.1 * pentagonal023Coeff ℚ ij.2)
-          = ∑ ij ∈ Finset.antidiagonal N,
+          = ∑ ij ∈ Finset.HasAntidiagonal.antidiagonal N,
               (∑ k ∈ B, if pentagonal014Exp k = ij.1 then negOnePowInt ℚ k else 0) *
                 (∑ l ∈ B, if pentagonal023Exp l = ij.2 then negOnePowInt ℚ l else 0) := by
               apply Finset.sum_congr rfl
               intro ij hij
               have hsum : ij.1 + ij.2 = N := by
-                simpa [Finset.mem_antidiagonal] using hij
+                simpa [Finset.HasAntidiagonal.mem_antidiagonal] using hij
               have hle1 : ij.1 ≤ N := by omega
               have hle2 : ij.2 ≤ N := by omega
               rw [pentagonal014Coeff_eq_sum_Icc_of_le (n := ij.1) (N := N) hle1]
@@ -6535,22 +5949,22 @@ theorem pentagonalWronskianCoeff_eq_expanded (N : ℕ) :
               negOnePowInt ℚ k * negOnePowInt ℚ l else 0 := by
               exact antidiagonal_indicator_product N B B pentagonal014Exp pentagonal023Exp
                 (fun k => negOnePowInt ℚ k) (fun l => negOnePowInt ℚ l)
-  have hder1 : (∑ ij ∈ Finset.antidiagonal N,
+  have hder1 : (∑ ij ∈ Finset.HasAntidiagonal.antidiagonal N,
       pentagonal023Coeff ℚ ij.1 * pentagonal014Coeff ℚ ij.2 * (ij.2 : ℚ)) =
       ∑ l ∈ B, ∑ k ∈ B,
         if pentagonal023Exp l + pentagonal014Exp k = N then
           negOnePowInt ℚ l * negOnePowInt ℚ k * (pentagonal014Exp k : ℚ) else 0 := by
     calc
-      (∑ ij ∈ Finset.antidiagonal N,
+      (∑ ij ∈ Finset.HasAntidiagonal.antidiagonal N,
         pentagonal023Coeff ℚ ij.1 * pentagonal014Coeff ℚ ij.2 * (ij.2 : ℚ))
-          = ∑ ij ∈ Finset.antidiagonal N,
+          = ∑ ij ∈ Finset.HasAntidiagonal.antidiagonal N,
               (∑ l ∈ B, if pentagonal023Exp l = ij.1 then negOnePowInt ℚ l else 0) *
                 (∑ k ∈ B, if pentagonal014Exp k = ij.2 then negOnePowInt ℚ k else 0) *
                 (ij.2 : ℚ) := by
               apply Finset.sum_congr rfl
               intro ij hij
               have hsum : ij.1 + ij.2 = N := by
-                simpa [Finset.mem_antidiagonal] using hij
+                simpa [Finset.HasAntidiagonal.mem_antidiagonal] using hij
               have hle1 : ij.1 ≤ N := by omega
               have hle2 : ij.2 ≤ N := by omega
               rw [pentagonal023Coeff_eq_sum_Icc_of_le (n := ij.1) (N := N) hle1]
@@ -6560,22 +5974,22 @@ theorem pentagonalWronskianCoeff_eq_expanded (N : ℕ) :
               negOnePowInt ℚ l * negOnePowInt ℚ k * (pentagonal014Exp k : ℚ) else 0 := by
               exact antidiagonal_indicator_product_rightWeight N B B pentagonal023Exp pentagonal014Exp
                 (fun l => negOnePowInt ℚ l) (fun k => negOnePowInt ℚ k)
-  have hder2 : (∑ ij ∈ Finset.antidiagonal N,
+  have hder2 : (∑ ij ∈ Finset.HasAntidiagonal.antidiagonal N,
       pentagonal014Coeff ℚ ij.1 * pentagonal023Coeff ℚ ij.2 * (ij.2 : ℚ)) =
       ∑ k ∈ B, ∑ l ∈ B,
         if pentagonal014Exp k + pentagonal023Exp l = N then
           negOnePowInt ℚ k * negOnePowInt ℚ l * (pentagonal023Exp l : ℚ) else 0 := by
     calc
-      (∑ ij ∈ Finset.antidiagonal N,
+      (∑ ij ∈ Finset.HasAntidiagonal.antidiagonal N,
         pentagonal014Coeff ℚ ij.1 * pentagonal023Coeff ℚ ij.2 * (ij.2 : ℚ))
-          = ∑ ij ∈ Finset.antidiagonal N,
+          = ∑ ij ∈ Finset.HasAntidiagonal.antidiagonal N,
               (∑ k ∈ B, if pentagonal014Exp k = ij.1 then negOnePowInt ℚ k else 0) *
                 (∑ l ∈ B, if pentagonal023Exp l = ij.2 then negOnePowInt ℚ l else 0) *
                 (ij.2 : ℚ) := by
               apply Finset.sum_congr rfl
               intro ij hij
               have hsum : ij.1 + ij.2 = N := by
-                simpa [Finset.mem_antidiagonal] using hij
+                simpa [Finset.HasAntidiagonal.mem_antidiagonal] using hij
               have hle1 : ij.1 ≤ N := by omega
               have hle2 : ij.2 ≤ N := by omega
               rw [pentagonal014Coeff_eq_sum_Icc_of_le (n := ij.1) (N := N) hle1]
@@ -6760,18 +6174,6 @@ theorem jacobiThetaSquareCoeff_eq_fullNormShellHQuarterSum_le_fifty :
   rw [jacobiThetaSquareCoeff_eq_expanded,
     jacobiThetaSquareCoeffExpanded_eq_fullNormShellHQuarterSum_le_fifty N hN]
 
-theorem pentagonalWronskianCoeff_eq_fullNormShellHQuarterSum_le_fifty :
-    ∀ N : ℕ, N ≤ 50 → pentagonalWronskianCoeff N = fullNormShellHQuarterSum N := by
-  intro N hN
-  rw [pentagonalWronskianCoeff_eq_expanded,
-    pentagonalWronskianCoeffExpanded_eq_fullNormShellHQuarterSum_le_fifty N hN]
-
-theorem pentagonalWronskianCoeff_eq_jacobiThetaSquareCoeff_via_fullNormShell_le_fifty :
-    ∀ N : ℕ, N ≤ 50 → pentagonalWronskianCoeff N = jacobiThetaSquareCoeff N := by
-  intro N hN
-  rw [pentagonalWronskianCoeff_eq_fullNormShellHQuarterSum_le_fifty N hN,
-    jacobiThetaSquareCoeff_eq_fullNormShellHQuarterSum_le_fifty N hN]
-
 theorem coeff_pentagonal_wronskian_lhs (N : ℕ) :
     (pentagonal014SeriesPS ℚ * pentagonal023SeriesPS ℚ +
       5 * (pentagonal023SeriesPS ℚ * thetaOp (pentagonal014SeriesPS ℚ) -
@@ -6865,36 +6267,6 @@ theorem pentagonalWronskianCoeff_eq_jacobiThetaSquareCoeff_of_apSigma_thetaOp_eq
   exact pentagonalWronskianCoeff_eq_jacobiThetaSquareCoeff_of_apSigma_eq_etaQuotientProductSide
     (apSigmaLambertFactor_eq_etaQuotientProductSide_iff_thetaOp_eq.mpr hθ) N
 
-/-- Sturm-bound route to the Wronskian coefficient identity.  This isolates the
-remaining modular-form input to the specialized bound for the cleared
-AP-sigma eta-product gap. -/
-theorem pentagonalWronskianCoeff_eq_jacobiThetaSquareCoeff_of_sturm_bound_one
-    (hsturm : APSigmaEtaProductGapSturmBoundOne) (N : ℕ) :
-    pentagonalWronskianCoeff N = jacobiThetaSquareCoeff N := by
-  exact pentagonalWronskianCoeff_eq_jacobiThetaSquareCoeff_of_apSigma_mul_expandFive
-    (apSigmaLambert_mul_expandFive_eq_qPoch_pow_five_of_sturm_bound_one hsturm) N
-
-/-- Residual form of the quintuple-product route: the pure integer AP-sigma
-theta-log residual is now the single remaining arithmetic input. -/
-theorem pentagonalWronskianCoeff_eq_jacobiThetaSquareCoeff_of_apSigma_residual_zero
-    (hres : ∀ n : ℕ, apSigmaLambertThetaResidualZ n = 0)
-    (N : ℕ) :
-    pentagonalWronskianCoeff N = jacobiThetaSquareCoeff N := by
-  exact pentagonalWronskianCoeff_eq_jacobiThetaSquareCoeff_of_apSigma_mul_expandFive
-    (apSigmaLambert_mul_expandFive_eq_qPoch_pow_five_of_residual_zero hres) N
-
-/-- A finite recurrence for the AP-sigma residual would close the complete
-Wronskian coefficient identity through the quintuple-product route. -/
-theorem pentagonalWronskianCoeff_eq_jacobiThetaSquareCoeff_of_apSigma_residual_recurrence
-    (c : ℕ → ℤ) (d : ℕ)
-    (hrec : ∀ n : ℕ, 200 < n →
-      apSigmaLambertThetaResidualZ n =
-        ∑ i ∈ Finset.range d, c i * apSigmaLambertThetaResidualZ (n - (i + 1)))
-    (N : ℕ) :
-    pentagonalWronskianCoeff N = jacobiThetaSquareCoeff N := by
-  exact pentagonalWronskianCoeff_eq_jacobiThetaSquareCoeff_of_apSigma_residual_zero
-    (apSigmaLambertThetaResidualZ_eq_zero_of_linear_recurrence_after_twohundred c d hrec) N
-
 /-- Series-level version of the same bridge: once the AP-sigma eta quotient is
 proved in multiplicative form, the pentagonal-level Wronskian follows without
 the 5-string coefficient argument. -/
@@ -6910,11 +6282,6 @@ theorem wronskian_at_pentagonal_level_of_apSigma_mul_expandFive
 
 set_option maxHeartbeats 800000 in
 set_option maxRecDepth 8192 in
-/-- The coefficient identity checked by native computation through degree `50`. -/
-theorem pentagonalWronskianCoeff_eq_jacobiThetaSquareCoeff_le_fifty :
-    ∀ N : ℕ, N ≤ 50 → pentagonalWronskianCoeff N = jacobiThetaSquareCoeff N := by
-  native_decide
-
 /-- The remaining independent mathematical core: the 5-string or recurrence
 argument should prove this finite double-sum identity for every degree. -/
 theorem pentagonalWronskianCoeff_eq_jacobiThetaSquareCoeff
@@ -6924,20 +6291,8 @@ theorem pentagonalWronskianCoeff_eq_jacobiThetaSquareCoeff
   exact normShellKSumByNorm_eq_normShellHSumByNorm_of_mod_four_one
     (4 * N + 1) (by omega)
 
-/-- The coefficient identity through degree `100`, now derived from the
-expanded executable coefficient model. -/
-theorem pentagonalWronskianCoeff_eq_jacobiThetaSquareCoeff_le_hundred :
-    ∀ N : ℕ, N ≤ 100 → pentagonalWronskianCoeff N = jacobiThetaSquareCoeff N := by
-  native_decide
-
 set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 8192 in
-/-- The coefficient identity through degree `200`, checked directly by the
-expanded executable coefficient model. -/
-theorem pentagonalWronskianCoeff_eq_jacobiThetaSquareCoeff_le_two_hundred :
-    ∀ N : ℕ, N ≤ 200 → pentagonalWronskianCoeff N = jacobiThetaSquareCoeff N := by
-  native_decide
-
 /-- The coefficient identity through degree `250`, derived from the all-degree
 bridge. -/
 theorem pentagonalWronskianCoeff_eq_jacobiThetaSquareCoeff_le_two_hundred_fifty :

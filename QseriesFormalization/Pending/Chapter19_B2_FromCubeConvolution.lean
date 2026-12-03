@@ -42,8 +42,8 @@ PowerSeries.coeff_mul applied twice to `(qPochInfPS ℤ)^3`.
 **Sketch**: by Sylvester's involution on triples of strict partitions
 with alternating sign-weights (Sylvester 1882). -/
 theorem pentagonalSign_cube_convolution_eq_jacobiTripleSign (n : ℕ) :
-    ∑ pq ∈ Finset.antidiagonal n,
-      (∑ ab ∈ Finset.antidiagonal pq.1,
+    ∑ pq ∈ Finset.HasAntidiagonal.antidiagonal n,
+      (∑ ab ∈ Finset.HasAntidiagonal.antidiagonal pq.1,
         (pentagonalSign ab.1 : ℤ) * (pentagonalSign ab.2 : ℤ)) *
       (pentagonalSign pq.2 : ℤ)
       = jacobiTripleSign n := by
@@ -52,8 +52,8 @@ theorem pentagonalSign_cube_convolution_eq_jacobiTripleSign (n : ℕ) :
   have h_b2 :=
     QseriesFormalization.Pending.JacobiCubeAnalyticToFormal.qPochInfPS_pow_three_eq_jacobiThetaPS_int
   have h_lhs : ((qPochInfPS ℤ)^3).coeff n =
-      ∑ pq ∈ Finset.antidiagonal n,
-        (∑ ab ∈ Finset.antidiagonal pq.1,
+      ∑ pq ∈ Finset.HasAntidiagonal.antidiagonal n,
+        (∑ ab ∈ Finset.HasAntidiagonal.antidiagonal pq.1,
           (pentagonalSign ab.1 : ℤ) * (pentagonalSign ab.2 : ℤ)) *
         (pentagonalSign pq.2 : ℤ) :=
     QseriesFormalization.PartIV.Ch19.coeff_qPochInfPS_pow_three_int_eq_cubeConvolution n
@@ -75,7 +75,7 @@ theorem qPochInfPS_pow_three_eq_jacobiThetaPS_int :
   --     (qPochInfPS ℤ).coeff pq.2 = (jacobiTripleSign n : ℤ)
   have h_step : ∀ pq : ℕ × ℕ,
       (qPochInfPS ℤ * qPochInfPS ℤ).coeff pq.1 * (qPochInfPS ℤ).coeff pq.2 =
-        (∑ ab ∈ Finset.antidiagonal pq.1,
+        (∑ ab ∈ Finset.HasAntidiagonal.antidiagonal pq.1,
             (pentagonalSign ab.1 : ℤ) * (pentagonalSign ab.2 : ℤ)) *
           (pentagonalSign pq.2 : ℤ) := by
     intro pq

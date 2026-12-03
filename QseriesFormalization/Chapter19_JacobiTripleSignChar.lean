@@ -143,8 +143,8 @@ theorem summable_jacobiTripleSign_mul_pow (q : ℂ) (hq : ‖q‖ < 1) :
     have h2 : Summable (fun n : ℕ => ‖q‖ ^ n) :=
       summable_geometric_of_norm_lt_one hnorm
     have hsum := (h1.mul_left 2).add h2
-    convert hsum using 1
-    ext n
+    refine hsum.congr ?_
+    intro n
     push_cast
     ring
   · intro n
@@ -214,8 +214,8 @@ theorem coeff_zero_qPochInfPS_pow_three_eq_jacobiTripleSign :
 `pentagonalSign` values via the formal-multiplication rule. -/
 theorem coeff_qPochInfPS_pow_three_int_eq_cubeConvolution (n : ℕ) :
     ((qPochInfPS ℤ)^3).coeff n =
-      ∑ pq ∈ Finset.antidiagonal n,
-        (∑ ab ∈ Finset.antidiagonal pq.1,
+      ∑ pq ∈ Finset.HasAntidiagonal.antidiagonal n,
+        (∑ ab ∈ Finset.HasAntidiagonal.antidiagonal pq.1,
           (QseriesFormalization.PartI.Ch04Franklin.pentagonalSign ab.1 : ℤ) *
           (QseriesFormalization.PartI.Ch04Franklin.pentagonalSign ab.2 : ℤ)) *
         (QseriesFormalization.PartI.Ch04Franklin.pentagonalSign pq.2 : ℤ) := by
@@ -343,7 +343,7 @@ theorem pentagonalIndex_injective : Function.Injective pentagonalIndex := by
   have hd2 := int_two_dvd_j_three_j_plus_one j2
   have h_full : j1 * (3 * j1 + 1) = j2 * (3 * j2 + 1) := by
     have h2mul := congrArg (fun x => 2 * x) h_eq
-    simp only at h2mul
+    try simp only at h2mul
     rw [show (2 : ℤ) * (j1 * (3 * j1 + 1) / 2) = j1 * (3 * j1 + 1) by
         rw [mul_comm, Int.ediv_mul_cancel hd1]] at h2mul
     rw [show (2 : ℤ) * (j2 * (3 * j2 + 1) / 2) = j2 * (3 * j2 + 1) by
@@ -506,7 +506,7 @@ theorem no_minus_pentagonal_eq_plus_pentagonal (j : ℕ) (hj : 0 < j) :
       rw [hm]; ring
   have h_eq_full : k * (3 * k - 1) = j * (3 * j + 1) := by
     have := congrArg (fun x => 2 * x) heq
-    simp only at this
+    try simp only at this
     rw [show 2 * (k * (3 * k - 1) / 2) = k * (3 * k - 1) by
       rw [mul_comm]; exact Nat.div_mul_cancel hdk] at this
     rw [show 2 * (j * (3 * j + 1) / 2) = j * (3 * j + 1) by
@@ -797,7 +797,7 @@ theorem summable_norm_pentagonalSign_mul_pow (q : ℂ) (hq : ‖q‖ < 1) :
 
 /-- The convolution sequence `n ↦ ∑_{a+b=n} σ(a) q^a · σ(b) q^b`. -/
 noncomputable def sigmaQConv (q : ℂ) (n : ℕ) : ℂ :=
-  ∑ ab ∈ Finset.antidiagonal n,
+  ∑ ab ∈ Finset.HasAntidiagonal.antidiagonal n,
     ((QseriesFormalization.PartI.Ch04Franklin.pentagonalSign ab.1 : ℤ) : ℂ) * q^ab.1 *
     (((QseriesFormalization.PartI.Ch04Franklin.pentagonalSign ab.2 : ℤ) : ℂ) * q^ab.2)
 
@@ -827,7 +827,7 @@ The Cauchy product of `(epp q)^2 = ∑ sigmaQConv` with `epp q = ∑ σ q^k`. -/
 theorem eulerPentagonalInfiniteProduct_cube_eq_tsum
     (q : ℂ) (hqnorm : ‖q‖ < 1) :
     (eulerPentagonalInfiniteProduct q)^3 =
-      ∑' n : ℕ, ∑ mk ∈ Finset.antidiagonal n,
+      ∑' n : ℕ, ∑ mk ∈ Finset.HasAntidiagonal.antidiagonal n,
         sigmaQConv q mk.1 *
         (((QseriesFormalization.PartI.Ch04Franklin.pentagonalSign mk.2 : ℤ) : ℂ) * q^mk.2) := by
   rw [show (eulerPentagonalInfiniteProduct q)^3 =
@@ -841,8 +841,8 @@ theorem eulerPentagonalInfiniteProduct_cube_eq_tsum
 /-- The Nat-level cube convolution: `∑_{(p,q'):p+q'=n} (∑_{(a,b):a+b=p} σ(a)·σ(b)) · σ(q')`.
 Mirror of `Pending/Sylvester_TripleSum.cubeConvolution`. -/
 noncomputable def cubeConvolution (n : ℕ) : ℤ :=
-  ∑ pq ∈ Finset.antidiagonal n,
-    (∑ ab ∈ Finset.antidiagonal pq.1,
+  ∑ pq ∈ Finset.HasAntidiagonal.antidiagonal n,
+    (∑ ab ∈ Finset.HasAntidiagonal.antidiagonal pq.1,
       (QseriesFormalization.PartI.Ch04Franklin.pentagonalSign ab.1 : ℤ) *
       (QseriesFormalization.PartI.Ch04Franklin.pentagonalSign ab.2 : ℤ)) *
     (QseriesFormalization.PartI.Ch04Franklin.pentagonalSign pq.2 : ℤ)
@@ -850,14 +850,14 @@ noncomputable def cubeConvolution (n : ℕ) : ℤ :=
 /-- `sigmaQConv q m = q^m · ∑_{a+b=m} σ(a)·σ(b)`: extract the `q^m` factor. -/
 theorem sigmaQConv_eq_qpow_mul (q : ℂ) (m : ℕ) :
     sigmaQConv q m = q^m *
-      (∑ ab ∈ Finset.antidiagonal m,
+      (∑ ab ∈ Finset.HasAntidiagonal.antidiagonal m,
         ((QseriesFormalization.PartI.Ch04Franklin.pentagonalSign ab.1 : ℤ) : ℂ) *
         ((QseriesFormalization.PartI.Ch04Franklin.pentagonalSign ab.2 : ℤ) : ℂ)) := by
   unfold sigmaQConv
   rw [Finset.mul_sum]
   apply Finset.sum_congr rfl
   intro ab hab
-  rw [Finset.mem_antidiagonal] at hab
+  rw [Finset.HasAntidiagonal.mem_antidiagonal] at hab
   have h_pow : q^ab.1 * q^ab.2 = q^m := by
     rw [← pow_add, hab]
   calc ((QseriesFormalization.PartI.Ch04Franklin.pentagonalSign ab.1 : ℤ) : ℂ) * q^ab.1 *
@@ -873,7 +873,7 @@ theorem sigmaQConv_eq_qpow_mul (q : ℂ) (m : ℕ) :
 
 /-- The double-antidiagonal sum collapses: `q^n · cubeConvolution n`. -/
 theorem double_antidiagonal_eq_qpow_mul_cube (q : ℂ) (n : ℕ) :
-    (∑ mk ∈ Finset.antidiagonal n,
+    (∑ mk ∈ Finset.HasAntidiagonal.antidiagonal n,
       sigmaQConv q mk.1 *
       (((QseriesFormalization.PartI.Ch04Franklin.pentagonalSign mk.2 : ℤ) : ℂ) * q^mk.2))
     = q^n * ((cubeConvolution n : ℤ) : ℂ) := by
@@ -882,20 +882,20 @@ theorem double_antidiagonal_eq_qpow_mul_cube (q : ℂ) (n : ℕ) :
   rw [Finset.mul_sum]
   apply Finset.sum_congr rfl
   intro mk hmk
-  rw [Finset.mem_antidiagonal] at hmk
+  rw [Finset.HasAntidiagonal.mem_antidiagonal] at hmk
   rw [sigmaQConv_eq_qpow_mul]
   have h_pow : q^mk.1 * q^mk.2 = q^n := by
     rw [← pow_add, hmk]
-  calc q^mk.1 * (∑ ab ∈ Finset.antidiagonal mk.1,
+  calc q^mk.1 * (∑ ab ∈ Finset.HasAntidiagonal.antidiagonal mk.1,
           ((QseriesFormalization.PartI.Ch04Franklin.pentagonalSign ab.1 : ℤ) : ℂ) *
           ((QseriesFormalization.PartI.Ch04Franklin.pentagonalSign ab.2 : ℤ) : ℂ)) *
         (((QseriesFormalization.PartI.Ch04Franklin.pentagonalSign mk.2 : ℤ) : ℂ) * q^mk.2)
       = (q^mk.1 * q^mk.2) *
-        ((∑ ab ∈ Finset.antidiagonal mk.1,
+        ((∑ ab ∈ Finset.HasAntidiagonal.antidiagonal mk.1,
           ((QseriesFormalization.PartI.Ch04Franklin.pentagonalSign ab.1 : ℤ) : ℂ) *
           ((QseriesFormalization.PartI.Ch04Franklin.pentagonalSign ab.2 : ℤ) : ℂ)) *
         ((QseriesFormalization.PartI.Ch04Franklin.pentagonalSign mk.2 : ℤ) : ℂ)) := by ring
-    _ = q^n * ((∑ ab ∈ Finset.antidiagonal mk.1,
+    _ = q^n * ((∑ ab ∈ Finset.HasAntidiagonal.antidiagonal mk.1,
           ((QseriesFormalization.PartI.Ch04Franklin.pentagonalSign ab.1 : ℤ) : ℂ) *
           ((QseriesFormalization.PartI.Ch04Franklin.pentagonalSign ab.2 : ℤ) : ℂ)) *
         ((QseriesFormalization.PartI.Ch04Franklin.pentagonalSign mk.2 : ℤ) : ℂ)) := by rw [h_pow]

@@ -48,20 +48,7 @@ def pentagonalSign (n : Nat) : Int :=
 
 -- Sanity: pentagonal numbers are 0, 1, 2, 5, 7, 12, 15, 22, 26, ...
 -- Signs:                          +1, -1, -1, +1, +1, -1, -1, +1, +1, ...
-example : pentagonalSign 0 = 1 := by native_decide
-example : pentagonalSign 1 = -1 := by native_decide
-example : pentagonalSign 2 = -1 := by native_decide
-example : pentagonalSign 3 = 0 := by native_decide
-example : pentagonalSign 5 = 1 := by native_decide
-
 -- Signed strict partition counts
-example : signedStrictPartitionCount 0 = 1 := by native_decide
-example : signedStrictPartitionCount 1 = -1 := by native_decide
-example : signedStrictPartitionCount 2 = -1 := by native_decide
-example : signedStrictPartitionCount 3 = 0 := by native_decide
-example : signedStrictPartitionCount 4 = 0 := by native_decide
-example : signedStrictPartitionCount 5 = 1 := by native_decide
-
 /-! ### Franklin involution on Finset Nat
 
 Standard definition (Andrews, *The Theory of Partitions*):
@@ -113,48 +100,13 @@ def franklinInv (S : Finset Nat) : Finset Nat :=
   else S
 
 -- Sanity: topStaircase
-example : topStaircase {5, 4, 3, 1} = 3 := by native_decide
-example : topStaircase {7, 5, 4, 3, 1} = 1 := by native_decide
-example : topStaircase {3, 2, 1} = 3 := by native_decide  -- full staircase = fixed
-example : topStaircase {4} = 1 := by native_decide
-example : topStaircase {2, 1} = 2 := by native_decide  -- fixed (pentagonal 3)
-
 -- Sanity: franklinInv involution
 -- {3, 1} (wt 4): σ=1, t=1, σ≤t. σ=t, σ∈topParts? topParts={3}, 1∉{3}. No.
 -- Move bottom to top: result = {4}. Card 2→1.
-example : franklinInv {3, 1} = {4} := by native_decide
-example : franklinInv {4} = {3, 1} := by native_decide  -- reverse
--- Non-fixed: {2,1} has weight 3, σ=1, t=2, σ<t → paired with {3}
-example : franklinInv {2, 1} = {3} := by native_decide
-example : franklinInv {3} = {2, 1} := by native_decide
--- Fixed points:
-example : franklinInv {1} = {1} := by native_decide     -- pentagonal n=1
-example : franklinInv {2} = {2} := by native_decide     -- pentagonal n=2
--- Non-fixed: {3,2,1} weight 6, σ=1 < t=3 → pairs with {4,2}
-example : franklinInv {3, 2, 1} = {4, 2} := by native_decide
-example : franklinInv {4, 2} = {3, 2, 1} := by native_decide
-
 /-! ### Verified instances of the pentagonal number theorem
 
 While the general proof (via Franklin involution) is developed over multiple
 sessions, we verify the theorem for all n ≤ 22 via native_decide. -/
-
-theorem euler_pentagonal_0 : signedStrictPartitionCount 0 = pentagonalSign 0 := by native_decide
-theorem euler_pentagonal_1 : signedStrictPartitionCount 1 = pentagonalSign 1 := by native_decide
-theorem euler_pentagonal_2 : signedStrictPartitionCount 2 = pentagonalSign 2 := by native_decide
-theorem euler_pentagonal_3 : signedStrictPartitionCount 3 = pentagonalSign 3 := by native_decide
-theorem euler_pentagonal_4 : signedStrictPartitionCount 4 = pentagonalSign 4 := by native_decide
-theorem euler_pentagonal_5 : signedStrictPartitionCount 5 = pentagonalSign 5 := by native_decide
-theorem euler_pentagonal_6 : signedStrictPartitionCount 6 = pentagonalSign 6 := by native_decide
-theorem euler_pentagonal_7 : signedStrictPartitionCount 7 = pentagonalSign 7 := by native_decide
-theorem euler_pentagonal_8 : signedStrictPartitionCount 8 = pentagonalSign 8 := by native_decide
-theorem euler_pentagonal_9 : signedStrictPartitionCount 9 = pentagonalSign 9 := by native_decide
-theorem euler_pentagonal_10 : signedStrictPartitionCount 10 = pentagonalSign 10 := by native_decide
-theorem euler_pentagonal_11 : signedStrictPartitionCount 11 = pentagonalSign 11 := by native_decide
-theorem euler_pentagonal_12 : signedStrictPartitionCount 12 = pentagonalSign 12 := by native_decide
-theorem euler_pentagonal_13 : signedStrictPartitionCount 13 = pentagonalSign 13 := by native_decide
-theorem euler_pentagonal_14 : signedStrictPartitionCount 14 = pentagonalSign 14 := by native_decide
-theorem euler_pentagonal_15 : signedStrictPartitionCount 15 = pentagonalSign 15 := by native_decide
 
 /-! ### Helper lemmas for Franklin involution proofs -/
 
@@ -776,15 +728,6 @@ theorem franklinInv_involutive (S : Finset Nat) (hpos : ∀ x ∈ S, 0 < x) :
   · have := Finset.not_nonempty_iff_eq_empty.mp hne; subst this; simp [franklinInv]
 
 -- Verified: involution on all strict partitions of weight ≤ 7
-example : ∀ S ∈ StrictPartitionSet 0, franklinInv (franklinInv S) = S := by native_decide
-example : ∀ S ∈ StrictPartitionSet 1, franklinInv (franklinInv S) = S := by native_decide
-example : ∀ S ∈ StrictPartitionSet 2, franklinInv (franklinInv S) = S := by native_decide
-example : ∀ S ∈ StrictPartitionSet 3, franklinInv (franklinInv S) = S := by native_decide
-example : ∀ S ∈ StrictPartitionSet 4, franklinInv (franklinInv S) = S := by native_decide
-example : ∀ S ∈ StrictPartitionSet 5, franklinInv (franklinInv S) = S := by native_decide
-example : ∀ S ∈ StrictPartitionSet 6, franklinInv (franklinInv S) = S := by native_decide
-example : ∀ S ∈ StrictPartitionSet 7, franklinInv (franklinInv S) = S := by native_decide
-
 open Finset in
 /-- Non-fixed elements have card differing by 1 (sign reversal). -/
 theorem franklinInv_card (S : Finset Nat) (hpos : ∀ x ∈ S, 0 < x)

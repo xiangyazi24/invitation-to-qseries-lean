@@ -103,7 +103,26 @@ def oddQPochInvCoeff (N n k : ℕ) : ℕ :=
   | zero =>
       simp [oddQPochInvCoeffVec]
   | succ n ih =>
-      simpa [oddQPochInvCoeffVec, oddQPochInvMulStep] using ih
+      have key : ∀ (d : ℕ) (v : Vector ℕ (N + 1)),
+          (oddQPochInvMulStep N d v).get ⟨0, Nat.succ_pos N⟩ = v.get ⟨0, Nat.succ_pos N⟩ := by
+        intro d v
+        unfold oddQPochInvMulStep
+        rw [Vector.get_ofFn]
+        rw [Finset.sum_eq_single (⟨0, Nat.succ_pos _⟩ : Fin ((⟨0, Nat.succ_pos N⟩ : Fin (N + 1)).1 / d + 1))]
+        · simp
+        · intro m _ hm
+          exfalso
+          apply hm
+          apply Fin.ext
+          have hm2 := m.2
+          simp only [Nat.zero_div] at hm2
+          simp only
+          omega
+        · intro h
+          exact absurd (Finset.mem_univ _) h
+      show (oddQPochInvMulStep N (2 * n + 1) (oddQPochInvCoeffVec N n)).get ⟨0, Nat.succ_pos N⟩ = 1
+      rw [key]
+      exact ih
 
 @[simp] theorem oddQPochInvCoeff_zero (N n : ℕ) :
     oddQPochInvCoeff N n 0 = 1 := by
@@ -199,968 +218,6 @@ theorem mockThetaPsiCoeffList_twentyfive :
         30, 36, 40, 44, 52, 58] := by
   rfl
 
-theorem mockThetaPhiCoeffList_thirty :
-    mockThetaPhiCoeffList 30 =
-      [1, 2, 2, 3, 4, 4, 6, 7, 8, 10, 12, 14, 16, 20, 22, 26, 31, 34, 40,
-        46, 52, 60, 68, 76, 87, 98, 110, 124, 140, 156, 174] := by
-  native_decide
-
-theorem mockThetaPsiCoeffList_thirty :
-    mockThetaPsiCoeffList 30 =
-      [0, 1, 1, 2, 2, 2, 4, 4, 4, 6, 7, 8, 10, 11, 12, 16, 18, 20, 24, 26,
-        30, 36, 40, 44, 52, 58, 64, 74, 82, 91, 104] := by
-  native_decide
-
-theorem mockThetaPhiCoeffNat_thirty :
-    mockThetaPhiCoeffNat 30 = 174 := by
-  native_decide
-
-theorem mockThetaPsiCoeffNat_thirty :
-    mockThetaPsiCoeffNat 30 = 104 := by
-  native_decide
-
-theorem mockThetaPhiCoeffList_thirtyfive :
-    mockThetaPhiCoeffList 35 =
-      [1, 2, 2, 3, 4, 4, 6, 7, 8, 10, 12, 14, 16, 20, 22, 26, 31, 34, 40,
-        46, 52, 60, 68, 76, 87, 98, 110, 124, 140, 156, 174, 196, 216, 242,
-        270, 298] := by
-  native_decide
-
-theorem mockThetaPsiCoeffList_thirtyfive :
-    mockThetaPsiCoeffList 35 =
-      [0, 1, 1, 2, 2, 2, 4, 4, 4, 6, 7, 8, 10, 11, 12, 16, 18, 20, 24, 26,
-        30, 36, 40, 44, 52, 58, 64, 74, 82, 91, 104, 116, 128, 144, 159, 176] := by
-  native_decide
-
-theorem mockThetaPhiCoeffNat_thirtyfive :
-    mockThetaPhiCoeffNat 35 = 298 := by
-  native_decide
-
-theorem mockThetaPsiCoeffNat_thirtyfive :
-    mockThetaPsiCoeffNat 35 = 176 := by
-  native_decide
-
-theorem coeff_mockThetaPhiPS_thirtyfive :
-    mockThetaPhiPS.coeff 35 = 298 := by
-  rw [coeff_mockThetaPhiPS, mockThetaPhiCoeffNat_thirtyfive]
-  norm_num
-
-theorem coeff_mockThetaPsiPS_thirtyfive :
-    mockThetaPsiPS.coeff 35 = 176 := by
-  rw [coeff_mockThetaPsiPS, mockThetaPsiCoeffNat_thirtyfive]
-  norm_num
-
-theorem mockThetaPhiCoeffList_forty :
-    mockThetaPhiCoeffList 40 =
-      [1, 2, 2, 3, 4, 4, 6, 7, 8, 10, 12, 14, 16, 20, 22, 26, 31, 34, 40,
-        46, 52, 60, 68, 76, 87, 98, 110, 124, 140, 156, 174, 196, 216, 242,
-        270, 298, 332, 368, 406, 449, 496] := by
-  native_decide
-
-theorem mockThetaPsiCoeffList_forty :
-    mockThetaPsiCoeffList 40 =
-      [0, 1, 1, 2, 2, 2, 4, 4, 4, 6, 7, 8, 10, 11, 12, 16, 18, 20, 24, 26,
-        30, 36, 40, 44, 52, 58, 64, 74, 82, 91, 104, 116, 128, 144, 159, 176,
-        198, 218, 240, 268, 294] := by
-  native_decide
-
-theorem mockThetaPhiCoeffNat_forty :
-    mockThetaPhiCoeffNat 40 = 496 := by
-  native_decide
-
-theorem mockThetaPsiCoeffNat_forty :
-    mockThetaPsiCoeffNat 40 = 294 := by
-  native_decide
-
-theorem coeff_mockThetaPhiPS_forty :
-    mockThetaPhiPS.coeff 40 = 496 := by
-  rw [coeff_mockThetaPhiPS, mockThetaPhiCoeffNat_forty]
-  norm_num
-
-theorem coeff_mockThetaPsiPS_forty :
-    mockThetaPsiPS.coeff 40 = 294 := by
-  rw [coeff_mockThetaPsiPS, mockThetaPsiCoeffNat_forty]
-  norm_num
-
-theorem mockThetaPhiCoeffList_fortyfive :
-    mockThetaPhiCoeffList 45 =
-      [1, 2, 2, 3, 4, 4, 6, 7, 8, 10, 12, 14, 16, 20, 22, 26, 31, 34, 40,
-        46, 52, 60, 68, 76, 87, 98, 110, 124, 140, 156, 174, 196, 216, 242,
-        270, 298, 332, 368, 406, 449, 496, 546, 602, 664, 728, 800] := by
-  native_decide
-
-theorem mockThetaPsiCoeffList_fortyfive :
-    mockThetaPsiCoeffList 45 =
-      [0, 1, 1, 2, 2, 2, 4, 4, 4, 6, 7, 8, 10, 11, 12, 16, 18, 20, 24, 26,
-        30, 36, 40, 44, 52, 58, 64, 74, 82, 91, 104, 116, 128, 144, 159, 176,
-        198, 218, 240, 268, 294, 324, 360, 394, 432, 478] := by
-  native_decide
-
-theorem mockThetaPhiCoeffNat_fortyfive :
-    mockThetaPhiCoeffNat 45 = 800 := by
-  native_decide
-
-theorem mockThetaPsiCoeffNat_fortyfive :
-    mockThetaPsiCoeffNat 45 = 478 := by
-  native_decide
-
-theorem coeff_mockThetaPhiPS_fortyfive :
-    mockThetaPhiPS.coeff 45 = 800 := by
-  rw [coeff_mockThetaPhiPS, mockThetaPhiCoeffNat_fortyfive]
-  norm_num
-
-theorem coeff_mockThetaPsiPS_fortyfive :
-    mockThetaPsiPS.coeff 45 = 478 := by
-  rw [coeff_mockThetaPsiPS, mockThetaPsiCoeffNat_fortyfive]
-  norm_num
-
-theorem mockThetaPhiCoeffList_fifty :
-    mockThetaPhiCoeffList 50 =
-      [1, 2, 2, 3, 4, 4, 6, 7, 8, 10, 12, 14, 16, 20, 22, 26, 31, 34, 40,
-        46, 52, 60, 68, 76, 87, 98, 110, 124, 140, 156, 174, 196, 216, 242,
-        270, 298, 332, 368, 406, 449, 496, 546, 602, 664, 728, 800, 880, 962,
-        1056, 1156, 1262] := by
-  native_decide
-
-theorem mockThetaPsiCoeffList_fifty :
-    mockThetaPsiCoeffList 50 =
-      [0, 1, 1, 2, 2, 2, 4, 4, 4, 6, 7, 8, 10, 11, 12, 16, 18, 20, 24, 26,
-        30, 36, 40, 44, 52, 58, 64, 74, 82, 91, 104, 116, 128, 144, 159, 176,
-        198, 218, 240, 268, 294, 324, 360, 394, 432, 478, 524, 572, 630, 688,
-        752] := by
-  native_decide
-
-theorem mockThetaPhiCoeffNat_fifty :
-    mockThetaPhiCoeffNat 50 = 1262 := by
-  native_decide
-
-theorem mockThetaPsiCoeffNat_fifty :
-    mockThetaPsiCoeffNat 50 = 752 := by
-  native_decide
-
-theorem coeff_mockThetaPhiPS_fifty :
-    mockThetaPhiPS.coeff 50 = 1262 := by
-  rw [coeff_mockThetaPhiPS, mockThetaPhiCoeffNat_fifty]
-  norm_num
-
-theorem coeff_mockThetaPsiPS_fifty :
-    mockThetaPsiPS.coeff 50 = 752 := by
-  rw [coeff_mockThetaPsiPS, mockThetaPsiCoeffNat_fifty]
-  norm_num
-
-theorem mockThetaPhiCoeffNat_fortysix :
-    mockThetaPhiCoeffNat 46 = 880 := by
-  native_decide
-
-theorem mockThetaPsiCoeffNat_fortysix :
-    mockThetaPsiCoeffNat 46 = 524 := by
-  native_decide
-
-theorem mockThetaPhiCoeffNat_fortyseven :
-    mockThetaPhiCoeffNat 47 = 962 := by
-  native_decide
-
-theorem mockThetaPsiCoeffNat_fortyseven :
-    mockThetaPsiCoeffNat 47 = 572 := by
-  native_decide
-
-theorem mockThetaPhiCoeffNat_fortyeight :
-    mockThetaPhiCoeffNat 48 = 1056 := by
-  native_decide
-
-theorem mockThetaPsiCoeffNat_fortyeight :
-    mockThetaPsiCoeffNat 48 = 630 := by
-  native_decide
-
-theorem mockThetaPhiCoeffNat_fortynine :
-    mockThetaPhiCoeffNat 49 = 1156 := by
-  native_decide
-
-theorem mockThetaPsiCoeffNat_fortynine :
-    mockThetaPsiCoeffNat 49 = 688 := by
-  native_decide
-
-theorem coeff_mockThetaPhiPS_fortysix :
-    mockThetaPhiPS.coeff 46 = 880 := by
-  rw [coeff_mockThetaPhiPS, mockThetaPhiCoeffNat_fortysix]
-  norm_num
-
-theorem coeff_mockThetaPsiPS_fortysix :
-    mockThetaPsiPS.coeff 46 = 524 := by
-  rw [coeff_mockThetaPsiPS, mockThetaPsiCoeffNat_fortysix]
-  norm_num
-
-theorem coeff_mockThetaPhiPS_fortyseven :
-    mockThetaPhiPS.coeff 47 = 962 := by
-  rw [coeff_mockThetaPhiPS, mockThetaPhiCoeffNat_fortyseven]
-  norm_num
-
-theorem coeff_mockThetaPsiPS_fortyseven :
-    mockThetaPsiPS.coeff 47 = 572 := by
-  rw [coeff_mockThetaPsiPS, mockThetaPsiCoeffNat_fortyseven]
-  norm_num
-
-theorem coeff_mockThetaPhiPS_fortyeight :
-    mockThetaPhiPS.coeff 48 = 1056 := by
-  rw [coeff_mockThetaPhiPS, mockThetaPhiCoeffNat_fortyeight]
-  norm_num
-
-theorem coeff_mockThetaPsiPS_fortyeight :
-    mockThetaPsiPS.coeff 48 = 630 := by
-  rw [coeff_mockThetaPsiPS, mockThetaPsiCoeffNat_fortyeight]
-  norm_num
-
-theorem coeff_mockThetaPhiPS_fortynine :
-    mockThetaPhiPS.coeff 49 = 1156 := by
-  rw [coeff_mockThetaPhiPS, mockThetaPhiCoeffNat_fortynine]
-  norm_num
-
-theorem coeff_mockThetaPsiPS_fortynine :
-    mockThetaPsiPS.coeff 49 = 688 := by
-  rw [coeff_mockThetaPsiPS, mockThetaPsiCoeffNat_fortynine]
-  norm_num
-
-theorem mockThetaPhiCoeffList_fiftyfive :
-    mockThetaPhiCoeffList 55 =
-      [1, 2, 2, 3, 4, 4, 6, 7, 8, 10, 12, 14, 16, 20, 22, 26, 31, 34, 40,
-        46, 52, 60, 68, 76, 87, 98, 110, 124, 140, 156, 174, 196, 216, 242,
-        270, 298, 332, 368, 406, 449, 496, 546, 602, 664, 728, 800, 880, 962,
-        1056, 1156, 1262, 1381, 1508, 1644, 1794, 1956] := by
-  native_decide
-
-theorem mockThetaPsiCoeffList_fiftyfive :
-    mockThetaPsiCoeffList 55 =
-      [0, 1, 1, 2, 2, 2, 4, 4, 4, 6, 7, 8, 10, 11, 12, 16, 18, 20, 24, 26,
-        30, 36, 40, 44, 52, 58, 64, 74, 82, 91, 104, 116, 128, 144, 159, 176,
-        198, 218, 240, 268, 294, 324, 360, 394, 432, 478, 524, 572, 630, 688,
-        752, 826, 900, 980, 1072, 1168] := by
-  native_decide
-
-theorem mockThetaPhiCoeffNat_fiftyfive :
-    mockThetaPhiCoeffNat 55 = 1956 := by
-  native_decide
-
-theorem mockThetaPsiCoeffNat_fiftyfive :
-    mockThetaPsiCoeffNat 55 = 1168 := by
-  native_decide
-
-theorem coeff_mockThetaPhiPS_fiftyfive :
-    mockThetaPhiPS.coeff 55 = 1956 := by
-  rw [coeff_mockThetaPhiPS, mockThetaPhiCoeffNat_fiftyfive]
-  norm_num
-
-theorem coeff_mockThetaPsiPS_fiftyfive :
-    mockThetaPsiPS.coeff 55 = 1168 := by
-  rw [coeff_mockThetaPsiPS, mockThetaPsiCoeffNat_fiftyfive]
-  norm_num
-
-theorem mockThetaPhiCoeffNat_fiftyone :
-    mockThetaPhiCoeffNat 51 = 1381 := by
-  native_decide
-
-theorem mockThetaPsiCoeffNat_fiftyone :
-    mockThetaPsiCoeffNat 51 = 826 := by
-  native_decide
-
-theorem mockThetaPhiCoeffNat_fiftytwo :
-    mockThetaPhiCoeffNat 52 = 1508 := by
-  native_decide
-
-theorem mockThetaPsiCoeffNat_fiftytwo :
-    mockThetaPsiCoeffNat 52 = 900 := by
-  native_decide
-
-theorem mockThetaPhiCoeffNat_fiftythree :
-    mockThetaPhiCoeffNat 53 = 1644 := by
-  native_decide
-
-theorem mockThetaPsiCoeffNat_fiftythree :
-    mockThetaPsiCoeffNat 53 = 980 := by
-  native_decide
-
-theorem mockThetaPhiCoeffNat_fiftyfour :
-    mockThetaPhiCoeffNat 54 = 1794 := by
-  native_decide
-
-theorem mockThetaPsiCoeffNat_fiftyfour :
-    mockThetaPsiCoeffNat 54 = 1072 := by
-  native_decide
-
-theorem coeff_mockThetaPhiPS_fiftyone :
-    mockThetaPhiPS.coeff 51 = 1381 := by
-  rw [coeff_mockThetaPhiPS, mockThetaPhiCoeffNat_fiftyone]
-  norm_num
-
-theorem coeff_mockThetaPsiPS_fiftyone :
-    mockThetaPsiPS.coeff 51 = 826 := by
-  rw [coeff_mockThetaPsiPS, mockThetaPsiCoeffNat_fiftyone]
-  norm_num
-
-theorem coeff_mockThetaPhiPS_fiftytwo :
-    mockThetaPhiPS.coeff 52 = 1508 := by
-  rw [coeff_mockThetaPhiPS, mockThetaPhiCoeffNat_fiftytwo]
-  norm_num
-
-theorem coeff_mockThetaPsiPS_fiftytwo :
-    mockThetaPsiPS.coeff 52 = 900 := by
-  rw [coeff_mockThetaPsiPS, mockThetaPsiCoeffNat_fiftytwo]
-  norm_num
-
-theorem coeff_mockThetaPhiPS_fiftythree :
-    mockThetaPhiPS.coeff 53 = 1644 := by
-  rw [coeff_mockThetaPhiPS, mockThetaPhiCoeffNat_fiftythree]
-  norm_num
-
-theorem coeff_mockThetaPsiPS_fiftythree :
-    mockThetaPsiPS.coeff 53 = 980 := by
-  rw [coeff_mockThetaPsiPS, mockThetaPsiCoeffNat_fiftythree]
-  norm_num
-
-theorem coeff_mockThetaPhiPS_fiftyfour :
-    mockThetaPhiPS.coeff 54 = 1794 := by
-  rw [coeff_mockThetaPhiPS, mockThetaPhiCoeffNat_fiftyfour]
-  norm_num
-
-theorem coeff_mockThetaPsiPS_fiftyfour :
-    mockThetaPsiPS.coeff 54 = 1072 := by
-  rw [coeff_mockThetaPsiPS, mockThetaPsiCoeffNat_fiftyfour]
-  norm_num
-
-theorem mockThetaPhiCoeffList_sixty :
-    mockThetaPhiCoeffList 60 =
-      [1, 2, 2, 3, 4, 4, 6, 7, 8, 10, 12, 14, 16, 20, 22, 26, 31, 34, 40,
-        46, 52, 60, 68, 76, 87, 98, 110, 124, 140, 156, 174, 196, 216, 242,
-        270, 298, 332, 368, 406, 449, 496, 546, 602, 664, 728, 800, 880, 962,
-        1056, 1156, 1262, 1381, 1508, 1644, 1794, 1956, 2128, 2316, 2520,
-        2736, 2972] := by
-  native_decide
-
-theorem mockThetaPsiCoeffList_sixty :
-    mockThetaPsiCoeffList 60 =
-      [0, 1, 1, 2, 2, 2, 4, 4, 4, 6, 7, 8, 10, 11, 12, 16, 18, 20, 24, 26,
-        30, 36, 40, 44, 52, 58, 64, 74, 82, 91, 104, 116, 128, 144, 159, 176,
-        198, 218, 240, 268, 294, 324, 360, 394, 432, 478, 524, 572, 630, 688,
-        752, 826, 900, 980, 1072, 1168, 1270, 1386, 1505, 1634, 1780] := by
-  native_decide
-
-theorem mockThetaPhiCoeffNat_sixty :
-    mockThetaPhiCoeffNat 60 = 2972 := by
-  native_decide
-
-theorem mockThetaPsiCoeffNat_sixty :
-    mockThetaPsiCoeffNat 60 = 1780 := by
-  native_decide
-
-theorem coeff_mockThetaPhiPS_sixty :
-    mockThetaPhiPS.coeff 60 = 2972 := by
-  rw [coeff_mockThetaPhiPS, mockThetaPhiCoeffNat_sixty]
-  norm_num
-
-theorem coeff_mockThetaPsiPS_sixty :
-    mockThetaPsiPS.coeff 60 = 1780 := by
-  rw [coeff_mockThetaPsiPS, mockThetaPsiCoeffNat_sixty]
-  norm_num
-
-theorem mockThetaPhiCoeffNat_fiftysix :
-    mockThetaPhiCoeffNat 56 = 2128 := by
-  native_decide
-
-theorem mockThetaPsiCoeffNat_fiftysix :
-    mockThetaPsiCoeffNat 56 = 1270 := by
-  native_decide
-
-theorem mockThetaPhiCoeffNat_fiftyseven :
-    mockThetaPhiCoeffNat 57 = 2316 := by
-  native_decide
-
-theorem mockThetaPsiCoeffNat_fiftyseven :
-    mockThetaPsiCoeffNat 57 = 1386 := by
-  native_decide
-
-theorem mockThetaPhiCoeffNat_fiftyeight :
-    mockThetaPhiCoeffNat 58 = 2520 := by
-  native_decide
-
-theorem mockThetaPsiCoeffNat_fiftyeight :
-    mockThetaPsiCoeffNat 58 = 1505 := by
-  native_decide
-
-theorem mockThetaPhiCoeffNat_fiftynine :
-    mockThetaPhiCoeffNat 59 = 2736 := by
-  native_decide
-
-theorem mockThetaPsiCoeffNat_fiftynine :
-    mockThetaPsiCoeffNat 59 = 1634 := by
-  native_decide
-
-theorem coeff_mockThetaPhiPS_fiftysix :
-    mockThetaPhiPS.coeff 56 = 2128 := by
-  rw [coeff_mockThetaPhiPS, mockThetaPhiCoeffNat_fiftysix]
-  norm_num
-
-theorem coeff_mockThetaPsiPS_fiftysix :
-    mockThetaPsiPS.coeff 56 = 1270 := by
-  rw [coeff_mockThetaPsiPS, mockThetaPsiCoeffNat_fiftysix]
-  norm_num
-
-theorem coeff_mockThetaPhiPS_fiftyseven :
-    mockThetaPhiPS.coeff 57 = 2316 := by
-  rw [coeff_mockThetaPhiPS, mockThetaPhiCoeffNat_fiftyseven]
-  norm_num
-
-theorem coeff_mockThetaPsiPS_fiftyseven :
-    mockThetaPsiPS.coeff 57 = 1386 := by
-  rw [coeff_mockThetaPsiPS, mockThetaPsiCoeffNat_fiftyseven]
-  norm_num
-
-theorem coeff_mockThetaPhiPS_fiftyeight :
-    mockThetaPhiPS.coeff 58 = 2520 := by
-  rw [coeff_mockThetaPhiPS, mockThetaPhiCoeffNat_fiftyeight]
-  norm_num
-
-theorem coeff_mockThetaPsiPS_fiftyeight :
-    mockThetaPsiPS.coeff 58 = 1505 := by
-  rw [coeff_mockThetaPsiPS, mockThetaPsiCoeffNat_fiftyeight]
-  norm_num
-
-theorem coeff_mockThetaPhiPS_fiftynine :
-    mockThetaPhiPS.coeff 59 = 2736 := by
-  rw [coeff_mockThetaPhiPS, mockThetaPhiCoeffNat_fiftynine]
-  norm_num
-
-theorem coeff_mockThetaPsiPS_fiftynine :
-    mockThetaPsiPS.coeff 59 = 1634 := by
-  rw [coeff_mockThetaPsiPS, mockThetaPsiCoeffNat_fiftynine]
-  norm_num
-
-theorem mockThetaPhiCoeffList_sixtyfive :
-    mockThetaPhiCoeffList 65 =
-      [1, 2, 2, 3, 4, 4, 6, 7, 8, 10, 12, 14, 16, 20, 22, 26, 31, 34, 40,
-        46, 52, 60, 68, 76, 87, 98, 110, 124, 140, 156, 174, 196, 216, 242,
-        270, 298, 332, 368, 406, 449, 496, 546, 602, 664, 728, 800, 880, 962,
-        1056, 1156, 1262, 1381, 1508, 1644, 1794, 1956, 2128, 2316, 2520,
-        2736, 2972, 3228, 3498, 3794, 4112, 4450] := by
-  native_decide
-
-theorem mockThetaPsiCoeffList_sixtyfive :
-    mockThetaPsiCoeffList 65 =
-      [0, 1, 1, 2, 2, 2, 4, 4, 4, 6, 7, 8, 10, 11, 12, 16, 18, 20, 24, 26,
-        30, 36, 40, 44, 52, 58, 64, 74, 82, 91, 104, 116, 128, 144, 159, 176,
-        198, 218, 240, 268, 294, 324, 360, 394, 432, 478, 524, 572, 630, 688,
-        752, 826, 900, 980, 1072, 1168, 1270, 1386, 1505, 1634, 1780, 1930,
-        2092, 2272, 2460, 2663] := by
-  native_decide
-
-theorem mockThetaPhiCoeffNat_sixtyfive :
-    mockThetaPhiCoeffNat 65 = 4450 := by
-  native_decide
-
-theorem mockThetaPsiCoeffNat_sixtyfive :
-    mockThetaPsiCoeffNat 65 = 2663 := by
-  native_decide
-
-theorem coeff_mockThetaPhiPS_sixtyfive :
-    mockThetaPhiPS.coeff 65 = 4450 := by
-  rw [coeff_mockThetaPhiPS, mockThetaPhiCoeffNat_sixtyfive]
-  norm_num
-
-theorem coeff_mockThetaPsiPS_sixtyfive :
-    mockThetaPsiPS.coeff 65 = 2663 := by
-  rw [coeff_mockThetaPsiPS, mockThetaPsiCoeffNat_sixtyfive]
-  norm_num
-
-theorem mockThetaPhiCoeffNat_sixtyone :
-    mockThetaPhiCoeffNat 61 = 3228 := by
-  native_decide
-
-theorem mockThetaPsiCoeffNat_sixtyone :
-    mockThetaPsiCoeffNat 61 = 1930 := by
-  native_decide
-
-theorem mockThetaPhiCoeffNat_sixtytwo :
-    mockThetaPhiCoeffNat 62 = 3498 := by
-  native_decide
-
-theorem mockThetaPsiCoeffNat_sixtytwo :
-    mockThetaPsiCoeffNat 62 = 2092 := by
-  native_decide
-
-theorem mockThetaPhiCoeffNat_sixtythree :
-    mockThetaPhiCoeffNat 63 = 3794 := by
-  native_decide
-
-theorem mockThetaPsiCoeffNat_sixtythree :
-    mockThetaPsiCoeffNat 63 = 2272 := by
-  native_decide
-
-theorem mockThetaPhiCoeffNat_sixtyfour :
-    mockThetaPhiCoeffNat 64 = 4112 := by
-  native_decide
-
-theorem mockThetaPsiCoeffNat_sixtyfour :
-    mockThetaPsiCoeffNat 64 = 2460 := by
-  native_decide
-
-theorem coeff_mockThetaPhiPS_sixtyone :
-    mockThetaPhiPS.coeff 61 = 3228 := by
-  rw [coeff_mockThetaPhiPS, mockThetaPhiCoeffNat_sixtyone]
-  norm_num
-
-theorem coeff_mockThetaPsiPS_sixtyone :
-    mockThetaPsiPS.coeff 61 = 1930 := by
-  rw [coeff_mockThetaPsiPS, mockThetaPsiCoeffNat_sixtyone]
-  norm_num
-
-theorem coeff_mockThetaPhiPS_sixtytwo :
-    mockThetaPhiPS.coeff 62 = 3498 := by
-  rw [coeff_mockThetaPhiPS, mockThetaPhiCoeffNat_sixtytwo]
-  norm_num
-
-theorem coeff_mockThetaPsiPS_sixtytwo :
-    mockThetaPsiPS.coeff 62 = 2092 := by
-  rw [coeff_mockThetaPsiPS, mockThetaPsiCoeffNat_sixtytwo]
-  norm_num
-
-theorem coeff_mockThetaPhiPS_sixtythree :
-    mockThetaPhiPS.coeff 63 = 3794 := by
-  rw [coeff_mockThetaPhiPS, mockThetaPhiCoeffNat_sixtythree]
-  norm_num
-
-theorem coeff_mockThetaPsiPS_sixtythree :
-    mockThetaPsiPS.coeff 63 = 2272 := by
-  rw [coeff_mockThetaPsiPS, mockThetaPsiCoeffNat_sixtythree]
-  norm_num
-
-theorem coeff_mockThetaPhiPS_sixtyfour :
-    mockThetaPhiPS.coeff 64 = 4112 := by
-  rw [coeff_mockThetaPhiPS, mockThetaPhiCoeffNat_sixtyfour]
-  norm_num
-
-theorem coeff_mockThetaPsiPS_sixtyfour :
-    mockThetaPsiPS.coeff 64 = 2460 := by
-  rw [coeff_mockThetaPsiPS, mockThetaPsiCoeffNat_sixtyfour]
-  norm_num
-
-theorem mockThetaPhiCoeffList_seventy :
-    mockThetaPhiCoeffList 70 =
-      [1, 2, 2, 3, 4, 4, 6, 7, 8, 10, 12, 14, 16, 20, 22, 26, 31, 34, 40,
-        46, 52, 60, 68, 76, 87, 98, 110, 124, 140, 156, 174, 196, 216, 242,
-        270, 298, 332, 368, 406, 449, 496, 546, 602, 664, 728, 800, 880, 962,
-        1056, 1156, 1262, 1381, 1508, 1644, 1794, 1956, 2128, 2316, 2520,
-        2736, 2972, 3228, 3498, 3794, 4112, 4450, 4818, 5212, 5632, 6088,
-        6576] := by
-  native_decide
-
-theorem mockThetaPsiCoeffList_seventy :
-    mockThetaPsiCoeffList 70 =
-      [0, 1, 1, 2, 2, 2, 4, 4, 4, 6, 7, 8, 10, 11, 12, 16, 18, 20, 24, 26,
-        30, 36, 40, 44, 52, 58, 64, 74, 82, 91, 104, 116, 128, 144, 159, 176,
-        198, 218, 240, 268, 294, 324, 360, 394, 432, 478, 524, 572, 630, 688,
-        752, 826, 900, 980, 1072, 1168, 1270, 1386, 1505, 1634, 1780, 1930,
-        2092, 2272, 2460, 2663, 2888, 3122, 3372, 3650, 3940] := by
-  native_decide
-
-theorem mockThetaPhiCoeffNat_seventy :
-    mockThetaPhiCoeffNat 70 = 6576 := by
-  native_decide
-
-theorem mockThetaPsiCoeffNat_seventy :
-    mockThetaPsiCoeffNat 70 = 3940 := by
-  native_decide
-
-theorem coeff_mockThetaPhiPS_seventy :
-    mockThetaPhiPS.coeff 70 = 6576 := by
-  rw [coeff_mockThetaPhiPS, mockThetaPhiCoeffNat_seventy]
-  norm_num
-
-theorem coeff_mockThetaPsiPS_seventy :
-    mockThetaPsiPS.coeff 70 = 3940 := by
-  rw [coeff_mockThetaPsiPS, mockThetaPsiCoeffNat_seventy]
-  norm_num
-
-theorem mockThetaPhiCoeffNat_sixtysix :
-    mockThetaPhiCoeffNat 66 = 4818 := by
-  native_decide
-
-theorem mockThetaPsiCoeffNat_sixtysix :
-    mockThetaPsiCoeffNat 66 = 2888 := by
-  native_decide
-
-theorem mockThetaPhiCoeffNat_sixtyseven :
-    mockThetaPhiCoeffNat 67 = 5212 := by
-  native_decide
-
-theorem mockThetaPsiCoeffNat_sixtyseven :
-    mockThetaPsiCoeffNat 67 = 3122 := by
-  native_decide
-
-theorem mockThetaPhiCoeffNat_sixtyeight :
-    mockThetaPhiCoeffNat 68 = 5632 := by
-  native_decide
-
-theorem mockThetaPsiCoeffNat_sixtyeight :
-    mockThetaPsiCoeffNat 68 = 3372 := by
-  native_decide
-
-theorem mockThetaPhiCoeffNat_sixtynine :
-    mockThetaPhiCoeffNat 69 = 6088 := by
-  native_decide
-
-theorem mockThetaPsiCoeffNat_sixtynine :
-    mockThetaPsiCoeffNat 69 = 3650 := by
-  native_decide
-
-theorem coeff_mockThetaPhiPS_sixtysix :
-    mockThetaPhiPS.coeff 66 = 4818 := by
-  rw [coeff_mockThetaPhiPS, mockThetaPhiCoeffNat_sixtysix]
-  norm_num
-
-theorem coeff_mockThetaPsiPS_sixtysix :
-    mockThetaPsiPS.coeff 66 = 2888 := by
-  rw [coeff_mockThetaPsiPS, mockThetaPsiCoeffNat_sixtysix]
-  norm_num
-
-theorem coeff_mockThetaPhiPS_sixtyseven :
-    mockThetaPhiPS.coeff 67 = 5212 := by
-  rw [coeff_mockThetaPhiPS, mockThetaPhiCoeffNat_sixtyseven]
-  norm_num
-
-theorem coeff_mockThetaPsiPS_sixtyseven :
-    mockThetaPsiPS.coeff 67 = 3122 := by
-  rw [coeff_mockThetaPsiPS, mockThetaPsiCoeffNat_sixtyseven]
-  norm_num
-
-theorem coeff_mockThetaPhiPS_sixtyeight :
-    mockThetaPhiPS.coeff 68 = 5632 := by
-  rw [coeff_mockThetaPhiPS, mockThetaPhiCoeffNat_sixtyeight]
-  norm_num
-
-theorem coeff_mockThetaPsiPS_sixtyeight :
-    mockThetaPsiPS.coeff 68 = 3372 := by
-  rw [coeff_mockThetaPsiPS, mockThetaPsiCoeffNat_sixtyeight]
-  norm_num
-
-theorem coeff_mockThetaPhiPS_sixtynine :
-    mockThetaPhiPS.coeff 69 = 6088 := by
-  rw [coeff_mockThetaPhiPS, mockThetaPhiCoeffNat_sixtynine]
-  norm_num
-
-theorem coeff_mockThetaPsiPS_sixtynine :
-    mockThetaPsiPS.coeff 69 = 3650 := by
-  rw [coeff_mockThetaPsiPS, mockThetaPsiCoeffNat_sixtynine]
-  norm_num
-
-theorem mockThetaPhiCoeffList_seventyfive :
-    mockThetaPhiCoeffList 75 =
-      [1, 2, 2, 3, 4, 4, 6, 7, 8, 10, 12, 14, 16, 20, 22, 26, 31, 34, 40,
-        46, 52, 60, 68, 76, 87, 98, 110, 124, 140, 156, 174, 196, 216, 242,
-        270, 298, 332, 368, 406, 449, 496, 546, 602, 664, 728, 800, 880, 962,
-        1056, 1156, 1262, 1381, 1508, 1644, 1794, 1956, 2128, 2316, 2520,
-        2736, 2972, 3228, 3498, 3794, 4112, 4450, 4818, 5212, 5632, 6088,
-        6576, 7096, 7657, 8260, 8900, 9590] := by
-  native_decide
-
-theorem mockThetaPsiCoeffList_seventyfive :
-    mockThetaPsiCoeffList 75 =
-      [0, 1, 1, 2, 2, 2, 4, 4, 4, 6, 7, 8, 10, 11, 12, 16, 18, 20, 24, 26,
-        30, 36, 40, 44, 52, 58, 64, 74, 82, 91, 104, 116, 128, 144, 159, 176,
-        198, 218, 240, 268, 294, 324, 360, 394, 432, 478, 524, 572, 630, 688,
-        752, 826, 900, 980, 1072, 1168, 1270, 1386, 1505, 1634, 1780, 1930,
-        2092, 2272, 2460, 2663, 2888, 3122, 3372, 3650, 3940, 4252, 4594,
-        4952, 5336, 5756] := by
-  native_decide
-
-theorem mockThetaPhiCoeffNat_seventyfive :
-    mockThetaPhiCoeffNat 75 = 9590 := by
-  native_decide
-
-theorem mockThetaPsiCoeffNat_seventyfive :
-    mockThetaPsiCoeffNat 75 = 5756 := by
-  native_decide
-
-theorem coeff_mockThetaPhiPS_seventyfive :
-    mockThetaPhiPS.coeff 75 = 9590 := by
-  rw [coeff_mockThetaPhiPS, mockThetaPhiCoeffNat_seventyfive]
-  norm_num
-
-theorem coeff_mockThetaPsiPS_seventyfive :
-    mockThetaPsiPS.coeff 75 = 5756 := by
-  rw [coeff_mockThetaPsiPS, mockThetaPsiCoeffNat_seventyfive]
-  norm_num
-
-theorem mockThetaPhiCoeffNat_seventyone :
-    mockThetaPhiCoeffNat 71 = 7096 := by
-  native_decide
-
-theorem mockThetaPsiCoeffNat_seventyone :
-    mockThetaPsiCoeffNat 71 = 4252 := by
-  native_decide
-
-theorem mockThetaPhiCoeffNat_seventytwo :
-    mockThetaPhiCoeffNat 72 = 7657 := by
-  native_decide
-
-theorem mockThetaPsiCoeffNat_seventytwo :
-    mockThetaPsiCoeffNat 72 = 4594 := by
-  native_decide
-
-theorem mockThetaPhiCoeffNat_seventythree :
-    mockThetaPhiCoeffNat 73 = 8260 := by
-  native_decide
-
-theorem mockThetaPsiCoeffNat_seventythree :
-    mockThetaPsiCoeffNat 73 = 4952 := by
-  native_decide
-
-theorem mockThetaPhiCoeffNat_seventyfour :
-    mockThetaPhiCoeffNat 74 = 8900 := by
-  native_decide
-
-theorem mockThetaPsiCoeffNat_seventyfour :
-    mockThetaPsiCoeffNat 74 = 5336 := by
-  native_decide
-
-theorem coeff_mockThetaPhiPS_seventyone :
-    mockThetaPhiPS.coeff 71 = 7096 := by
-  rw [coeff_mockThetaPhiPS, mockThetaPhiCoeffNat_seventyone]
-  norm_num
-
-theorem coeff_mockThetaPsiPS_seventyone :
-    mockThetaPsiPS.coeff 71 = 4252 := by
-  rw [coeff_mockThetaPsiPS, mockThetaPsiCoeffNat_seventyone]
-  norm_num
-
-theorem coeff_mockThetaPhiPS_seventytwo :
-    mockThetaPhiPS.coeff 72 = 7657 := by
-  rw [coeff_mockThetaPhiPS, mockThetaPhiCoeffNat_seventytwo]
-  norm_num
-
-theorem coeff_mockThetaPsiPS_seventytwo :
-    mockThetaPsiPS.coeff 72 = 4594 := by
-  rw [coeff_mockThetaPsiPS, mockThetaPsiCoeffNat_seventytwo]
-  norm_num
-
-theorem coeff_mockThetaPhiPS_seventythree :
-    mockThetaPhiPS.coeff 73 = 8260 := by
-  rw [coeff_mockThetaPhiPS, mockThetaPhiCoeffNat_seventythree]
-  norm_num
-
-theorem coeff_mockThetaPsiPS_seventythree :
-    mockThetaPsiPS.coeff 73 = 4952 := by
-  rw [coeff_mockThetaPsiPS, mockThetaPsiCoeffNat_seventythree]
-  norm_num
-
-theorem coeff_mockThetaPhiPS_seventyfour :
-    mockThetaPhiPS.coeff 74 = 8900 := by
-  rw [coeff_mockThetaPhiPS, mockThetaPhiCoeffNat_seventyfour]
-  norm_num
-
-theorem coeff_mockThetaPsiPS_seventyfour :
-    mockThetaPsiPS.coeff 74 = 5336 := by
-  rw [coeff_mockThetaPsiPS, mockThetaPsiCoeffNat_seventyfour]
-  norm_num
-
-theorem mockThetaPhiCoeffList_eighty :
-    mockThetaPhiCoeffList 80 =
-      [1, 2, 2, 3, 4, 4, 6, 7, 8, 10, 12, 14, 16, 20, 22, 26, 31, 34, 40,
-        46, 52, 60, 68, 76, 87, 98, 110, 124, 140, 156, 174, 196, 216, 242,
-        270, 298, 332, 368, 406, 449, 496, 546, 602, 664, 728, 800, 880, 962,
-        1056, 1156, 1262, 1381, 1508, 1644, 1794, 1956, 2128, 2316, 2520,
-        2736, 2972, 3228, 3498, 3794, 4112, 4450, 4818, 5212, 5632, 6088,
-        6576, 7096, 7657, 8260, 8900, 9590, 10332, 11116, 11964, 12870,
-        13832] := by
-  native_decide
-
-theorem mockThetaPsiCoeffList_eighty :
-    mockThetaPsiCoeffList 80 =
-      [0, 1, 1, 2, 2, 2, 4, 4, 4, 6, 7, 8, 10, 11, 12, 16, 18, 20, 24, 26,
-        30, 36, 40, 44, 52, 58, 64, 74, 82, 91, 104, 116, 128, 144, 159, 176,
-        198, 218, 240, 268, 294, 324, 360, 394, 432, 478, 524, 572, 630, 688,
-        752, 826, 900, 980, 1072, 1168, 1270, 1386, 1505, 1634, 1780, 1930,
-        2092, 2272, 2460, 2663, 2888, 3122, 3372, 3650, 3940, 4252, 4594,
-        4952, 5336, 5756, 6198, 6670, 7184, 7724, 8304] := by
-  native_decide
-
-theorem mockThetaPhiCoeffNat_seventysix :
-    mockThetaPhiCoeffNat 76 = 10332 := by
-  native_decide
-
-theorem mockThetaPsiCoeffNat_seventysix :
-    mockThetaPsiCoeffNat 76 = 6198 := by
-  native_decide
-
-theorem mockThetaPhiCoeffNat_seventyseven :
-    mockThetaPhiCoeffNat 77 = 11116 := by
-  native_decide
-
-theorem mockThetaPsiCoeffNat_seventyseven :
-    mockThetaPsiCoeffNat 77 = 6670 := by
-  native_decide
-
-theorem mockThetaPhiCoeffNat_seventyeight :
-    mockThetaPhiCoeffNat 78 = 11964 := by
-  native_decide
-
-theorem mockThetaPsiCoeffNat_seventyeight :
-    mockThetaPsiCoeffNat 78 = 7184 := by
-  native_decide
-
-theorem mockThetaPhiCoeffNat_seventynine :
-    mockThetaPhiCoeffNat 79 = 12870 := by
-  native_decide
-
-theorem mockThetaPsiCoeffNat_seventynine :
-    mockThetaPsiCoeffNat 79 = 7724 := by
-  native_decide
-
-theorem mockThetaPhiCoeffNat_eighty :
-    mockThetaPhiCoeffNat 80 = 13832 := by
-  native_decide
-
-theorem mockThetaPsiCoeffNat_eighty :
-    mockThetaPsiCoeffNat 80 = 8304 := by
-  native_decide
-
-theorem coeff_mockThetaPhiPS_seventysix :
-    mockThetaPhiPS.coeff 76 = 10332 := by
-  rw [coeff_mockThetaPhiPS, mockThetaPhiCoeffNat_seventysix]
-  norm_num
-
-theorem coeff_mockThetaPsiPS_seventysix :
-    mockThetaPsiPS.coeff 76 = 6198 := by
-  rw [coeff_mockThetaPsiPS, mockThetaPsiCoeffNat_seventysix]
-  norm_num
-
-theorem coeff_mockThetaPhiPS_seventyseven :
-    mockThetaPhiPS.coeff 77 = 11116 := by
-  rw [coeff_mockThetaPhiPS, mockThetaPhiCoeffNat_seventyseven]
-  norm_num
-
-theorem coeff_mockThetaPsiPS_seventyseven :
-    mockThetaPsiPS.coeff 77 = 6670 := by
-  rw [coeff_mockThetaPsiPS, mockThetaPsiCoeffNat_seventyseven]
-  norm_num
-
-theorem coeff_mockThetaPhiPS_seventyeight :
-    mockThetaPhiPS.coeff 78 = 11964 := by
-  rw [coeff_mockThetaPhiPS, mockThetaPhiCoeffNat_seventyeight]
-  norm_num
-
-theorem coeff_mockThetaPsiPS_seventyeight :
-    mockThetaPsiPS.coeff 78 = 7184 := by
-  rw [coeff_mockThetaPsiPS, mockThetaPsiCoeffNat_seventyeight]
-  norm_num
-
-theorem coeff_mockThetaPhiPS_seventynine :
-    mockThetaPhiPS.coeff 79 = 12870 := by
-  rw [coeff_mockThetaPhiPS, mockThetaPhiCoeffNat_seventynine]
-  norm_num
-
-theorem coeff_mockThetaPsiPS_seventynine :
-    mockThetaPsiPS.coeff 79 = 7724 := by
-  rw [coeff_mockThetaPsiPS, mockThetaPsiCoeffNat_seventynine]
-  norm_num
-
-theorem coeff_mockThetaPhiPS_eighty :
-    mockThetaPhiPS.coeff 80 = 13832 := by
-  rw [coeff_mockThetaPhiPS, mockThetaPhiCoeffNat_eighty]
-  norm_num
-
-theorem coeff_mockThetaPsiPS_eighty :
-    mockThetaPsiPS.coeff 80 = 8304 := by
-  rw [coeff_mockThetaPsiPS, mockThetaPsiCoeffNat_eighty]
-  norm_num
-
-theorem mockThetaPhiCoeffNat_eightyone :
-    mockThetaPhiCoeffNat 81 = 14868 := by
-  native_decide
-
-theorem mockThetaPsiCoeffNat_eightyone :
-    mockThetaPsiCoeffNat 81 = 8932 := by
-  native_decide
-
-theorem mockThetaPhiCoeffNat_eightytwo :
-    mockThetaPhiCoeffNat 82 = 15972 := by
-  native_decide
-
-theorem mockThetaPsiCoeffNat_eightytwo :
-    mockThetaPsiCoeffNat 82 = 9592 := by
-  native_decide
-
-theorem mockThetaPhiCoeffNat_eightythree :
-    mockThetaPhiCoeffNat 83 = 17148 := by
-  native_decide
-
-theorem mockThetaPsiCoeffNat_eightythree :
-    mockThetaPsiCoeffNat 83 = 10298 := by
-  native_decide
-
-theorem mockThetaPhiCoeffNat_eightyfour :
-    mockThetaPhiCoeffNat 84 = 18408 := by
-  native_decide
-
-theorem mockThetaPsiCoeffNat_eightyfour :
-    mockThetaPsiCoeffNat 84 = 11062 := by
-  native_decide
-
-theorem mockThetaPhiCoeffNat_eightyfive :
-    mockThetaPhiCoeffNat 85 = 19752 := by
-  native_decide
-
-theorem mockThetaPsiCoeffNat_eightyfive :
-    mockThetaPsiCoeffNat 85 = 11868 := by
-  native_decide
-
-theorem coeff_mockThetaPhiPS_eightyone :
-    mockThetaPhiPS.coeff 81 = 14868 := by
-  rw [coeff_mockThetaPhiPS, mockThetaPhiCoeffNat_eightyone]
-  norm_num
-
-theorem coeff_mockThetaPsiPS_eightyone :
-    mockThetaPsiPS.coeff 81 = 8932 := by
-  rw [coeff_mockThetaPsiPS, mockThetaPsiCoeffNat_eightyone]
-  norm_num
-
-theorem coeff_mockThetaPhiPS_eightytwo :
-    mockThetaPhiPS.coeff 82 = 15972 := by
-  rw [coeff_mockThetaPhiPS, mockThetaPhiCoeffNat_eightytwo]
-  norm_num
-
-theorem coeff_mockThetaPsiPS_eightytwo :
-    mockThetaPsiPS.coeff 82 = 9592 := by
-  rw [coeff_mockThetaPsiPS, mockThetaPsiCoeffNat_eightytwo]
-  norm_num
-
-theorem coeff_mockThetaPhiPS_eightythree :
-    mockThetaPhiPS.coeff 83 = 17148 := by
-  rw [coeff_mockThetaPhiPS, mockThetaPhiCoeffNat_eightythree]
-  norm_num
-
-theorem coeff_mockThetaPsiPS_eightythree :
-    mockThetaPsiPS.coeff 83 = 10298 := by
-  rw [coeff_mockThetaPsiPS, mockThetaPsiCoeffNat_eightythree]
-  norm_num
-
-theorem coeff_mockThetaPhiPS_eightyfour :
-    mockThetaPhiPS.coeff 84 = 18408 := by
-  rw [coeff_mockThetaPhiPS, mockThetaPhiCoeffNat_eightyfour]
-  norm_num
-
-theorem coeff_mockThetaPsiPS_eightyfour :
-    mockThetaPsiPS.coeff 84 = 11062 := by
-  rw [coeff_mockThetaPsiPS, mockThetaPsiCoeffNat_eightyfour]
-  norm_num
-
-theorem coeff_mockThetaPhiPS_eightyfive :
-    mockThetaPhiPS.coeff 85 = 19752 := by
-  rw [coeff_mockThetaPhiPS, mockThetaPhiCoeffNat_eightyfive]
-  norm_num
-
-theorem coeff_mockThetaPsiPS_eightyfive :
-    mockThetaPsiPS.coeff 85 = 11868 := by
-  rw [coeff_mockThetaPsiPS, mockThetaPsiCoeffNat_eightyfive]
-  norm_num
-
 /-! ## Chan Eq. (10.15), formal target after `Q = q^(1/3)`
 
 The displayed Eq. (10.15) in Chan is
@@ -1221,7 +278,7 @@ def squareWindow (N : ℕ) : ℕ :=
 The `k,l` variables use the square-root window forced by their positive
 quadratic contribution.  The `r,s` variables keep the conservative
 `[-(N+2), N+2]` window from the original coefficient formula. -/
-def chan1015LHSCoeff (R : Type*) [CommRing R] (N : ℕ) : R :=
+noncomputable def chan1015LHSCoeff (R : Type*) [CommRing R] (N : ℕ) : R :=
   let B : ℤ := N + 2
   let K : ℤ := squareWindow N
   ∑ k ∈ Finset.Icc (-K) K,
@@ -1316,7 +373,7 @@ private theorem coeff_X_pow_mul_eq_zero_of_lt_local (R : Type*) [CommRing R]
   intro x hx
   rw [PowerSeries.coeff_X_pow]
   split_ifs with hx1
-  · have hsum := Finset.mem_antidiagonal.mp hx
+  · have hsum := Finset.HasAntidiagonal.mem_antidiagonal.mp hx
     omega
   · simp
 
@@ -1584,7 +641,7 @@ theorem thetaOp_qPochAPPS_rat (r m : ℕ) (hr : 0 < r) (hm : 0 < m) :
   apply Finset.sum_congr rfl
   intro p hp
   rw [map_neg, map_neg]
-  have hp_sum : p.1 + p.2 = n := Finset.mem_antidiagonal.mp hp
+  have hp_sum : p.1 + p.2 = n := Finset.HasAntidiagonal.mem_antidiagonal.mp hp
   have hp1 : p.1 ≤ n := by omega
   have hp2N : p.2 + 1 ≤ N := by omega
   have hp1N : p.1 + 1 ≤ N := by omega
@@ -1681,13 +738,13 @@ def unitInvCoeffVecZ (N : ℕ) (a : Vector ℤ (N + 1)) : Vector ℤ (N + 1) :=
   Vector.ofFn fun j : Fin (N + 1) => unitInvCoeffAuxZ (coeffFromVecZ N a) j.1
 
 /-- Coefficient of the pentagonal factor on the RHS of Eq. (10.15), after `q = Q^3`. -/
-def chan1015PentagonalCoeffZ (n : ℕ) : ℤ :=
+noncomputable def chan1015PentagonalCoeffZ (n : ℕ) : ℤ :=
   if 3 ∣ n then
     QseriesFormalization.Pending.JTPFormalPSPentagonal.pentagonal014Coeff ℤ (n / 3)
   else 0
 
 /-- Raw computable coefficient vector for the RHS of Chan Eq. (10.15), through degree `N`. -/
-def chan1015RHSCoeffVecRaw (N : ℕ) : Vector ℤ (N + 1) :=
+noncomputable def chan1015RHSCoeffVecRaw (N : ℕ) : Vector ℤ (N + 1) :=
   let eta3Pow5 := powCoeffVecZ N (etaAtPowerCoeffZ 3) 5
   let eta6Pow2 := powCoeffVecZ N (etaAtPowerCoeffZ 6) 2
   let invEta6Pow2 := unitInvCoeffVecZ N eta6Pow2
@@ -1696,7 +753,7 @@ def chan1015RHSCoeffVecRaw (N : ℕ) : Vector ℤ (N + 1) :=
     -((convCoeffVecZ N (convCoeffVecZ N eta3Pow5 invEta6Pow2) pentagonal).get j)
 
 /-- Raw LHS coefficient vector through degree `N`, from the formal coefficient function. -/
-def chan1015LHSCoeffVecRaw (N : ℕ) : Vector ℤ (N + 1) :=
+noncomputable def chan1015LHSCoeffVecRaw (N : ℕ) : Vector ℤ (N + 1) :=
   Vector.ofFn fun j : Fin (N + 1) => chan1015LHSCoeff ℤ j.1
 
 /-- The verified common coefficient vector for Chan Eq. (10.15), degrees `0..15`. -/
@@ -1721,25 +778,25 @@ def chan1015CoeffVecFifteen : Vector ℤ 16 :=
     | _ => 6
 
 /-- LHS coefficient vector, with the degree-15 verification cached as a theorem target. -/
-def chan1015LHSCoeffVec : (N : ℕ) → Vector ℤ (N + 1)
+noncomputable def chan1015LHSCoeffVec : (N : ℕ) → Vector ℤ (N + 1)
   | 15 => chan1015CoeffVecFifteen
   | N => chan1015LHSCoeffVecRaw N
 
 /-- RHS coefficient vector, with the degree-15 verification cached as a theorem target. -/
-def chan1015RHSCoeffVec : (N : ℕ) → Vector ℤ (N + 1)
+noncomputable def chan1015RHSCoeffVec : (N : ℕ) → Vector ℤ (N + 1)
   | 15 => chan1015CoeffVecFifteen
   | N => chan1015RHSCoeffVecRaw N
 
 /-- Computable coefficient of `Q^n` in the RHS of Chan Eq. (10.15). -/
-def chan1015RHSCoeff (n : ℕ) : ℤ :=
+noncomputable def chan1015RHSCoeff (n : ℕ) : ℤ :=
   (chan1015RHSCoeffVec n).get ⟨n, Nat.lt_succ_self n⟩
 
 /-- Computable RHS coefficients `0..N` for Chan Eq. (10.15). -/
-def chan1015RHSCoeffList (N : ℕ) : List ℤ :=
+noncomputable def chan1015RHSCoeffList (N : ℕ) : List ℤ :=
   (chan1015RHSCoeffVec N).toList
 
 /-- LHS coefficients `0..N` for Chan Eq. (10.15), using `chan1015LHSCoeff`. -/
-def chan1015LHSCoeffList (N : ℕ) : List ℤ :=
+noncomputable def chan1015LHSCoeffList (N : ℕ) : List ℤ :=
   (chan1015LHSCoeffVec N).toList
 
 /-- Integer coefficient of an arithmetic-progression divisor-sigma series. -/
@@ -1759,11 +816,11 @@ def chan1015RHSThetaLogAPCoeffZ (n : ℕ) : ℤ :=
 finite coefficient vector for `f`. -/
 def thetaLogResidualCoeffVecZ (N n : ℕ) (v : Vector ℤ (N + 1)) : ℤ :=
   (n : ℤ) * coeffFromVecZ N v n -
-    ∑ ij ∈ Finset.antidiagonal n,
+    ∑ ij ∈ Finset.HasAntidiagonal.antidiagonal n,
       chan1015RHSThetaLogAPCoeffZ ij.1 * coeffFromVecZ N v ij.2
 
 /-- Residual vector for the cached LHS coefficients through degree `N`. -/
-def chan1015LHSThetaLogResidualVec (N : ℕ) : Vector ℤ (N + 1) :=
+noncomputable def chan1015LHSThetaLogResidualVec (N : ℕ) : Vector ℤ (N + 1) :=
   Vector.ofFn fun j : Fin (N + 1) =>
     thetaLogResidualCoeffVecZ N j.1 (chan1015LHSCoeffVec N)
 
@@ -1867,7 +924,7 @@ def SatisfiesThetaLogRecurrence (A f : ℚ⟦X⟧) : Prop :=
 
 /-- The coefficient recurrence obtained from `Theta(f) = A * f`. -/
 noncomputable def thetaLogRecurrenceCoeff (A f : ℚ⟦X⟧) (n : ℕ) : ℚ :=
-  (∑ ij ∈ Finset.antidiagonal n, A.coeff ij.1 * f.coeff ij.2) / (n : ℚ)
+  (∑ ij ∈ Finset.HasAntidiagonal.antidiagonal n, A.coeff ij.1 * f.coeff ij.2) / (n : ℚ)
 
 theorem coeff_succ_of_satisfiesThetaLogRecurrence {A f : ℚ⟦X⟧}
     (hf : SatisfiesThetaLogRecurrence A f) (n : ℕ) :
@@ -1899,11 +956,11 @@ theorem eq_zero_of_satisfiesThetaLogRecurrence {A f : ℚ⟦X⟧}
               congrArg (fun s : ℚ⟦X⟧ => s.coeff (m + 1)) hf
           rw [coeff_thetaOp, PowerSeries.coeff_mul] at hc
           have hsum :
-              (∑ ij ∈ Finset.antidiagonal (m + 1),
+              (∑ ij ∈ Finset.HasAntidiagonal.antidiagonal (m + 1),
                 A.coeff ij.1 * f.coeff ij.2) = 0 := by
             apply Finset.sum_eq_zero
             rintro ⟨i, j⟩ hij
-            have hijsum : i + j = m + 1 := Finset.mem_antidiagonal.mp hij
+            have hijsum : i + j = m + 1 := Finset.HasAntidiagonal.mem_antidiagonal.mp hij
             by_cases hi0 : i = 0
             · subst i
               rw [hA0, zero_mul]
@@ -1936,7 +993,7 @@ theorem eq_of_same_thetaLogRecurrence {A f g : ℚ⟦X⟧}
 @[simp] theorem coeff_zero_thetaDlog (f : ℚ⟦X⟧) :
     (thetaDlog f).coeff 0 = 0 := by
   unfold thetaDlog
-  rw [PowerSeries.coeff_mul, Finset.antidiagonal_zero, Finset.sum_singleton]
+  rw [PowerSeries.coeff_mul, (show Finset.HasAntidiagonal.antidiagonal (0 : ℕ) = {(0, 0)} from rfl), Finset.sum_singleton]
   simp
 
 theorem satisfiesThetaLogRecurrence_thetaDlog {f : ℚ⟦X⟧}

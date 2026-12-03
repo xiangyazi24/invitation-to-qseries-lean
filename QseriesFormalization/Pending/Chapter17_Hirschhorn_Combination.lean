@@ -22,7 +22,13 @@ namespace QseriesFormalization
 namespace Pending
 namespace HirschhornComb
 
-set_option maxHeartbeats 4000000 in
+/-! Elaboration note.  A literal exponent `x ^ 5` gets its type `ℕ` only from the
+`Monoid.Pow` default instance, which Lean applies one pending problem at a time, re-trying every
+other pending instance problem after each step.  On a statement with ~150 literal powers this is
+quadratic and costs seconds of typeclass inference before the proof starts.  The local rule below
+ascribes `ℕ` to literal exponents up front; it produces exactly the same terms (`ℕ` exponents,
+`Monoid.Pow`), only faster. -/
+local macro_rules | `($x ^ $n:num) => `($x ^ ($n : ℕ))
 
 /-- **Hirschhorn's combination identity**, over any commutative ring of
 characteristic 11.  `P = Σ_r M_r · R_r`, with `a,b,c,d,e = J₀,J₁,J₃,J₆,J₁₀`. -/
@@ -41,29 +47,13 @@ theorem hirschhorn_P_eq_combination
     + (10*e^3 + 10*c*d*e + 4*b^2*d) * (6*a^2*e^2 + a^2*c*d + 4*a*c^3 + 4*b*e^3 + 2*b*c*d*e + 4*b^3*d)
     + (10*d^3 + 4*b*c^2 + 10*a*b*d) * (4*a^3*e + a*b*e^2 + 2*a*b*c*d + 6*d^2*e^2 + 4*c*d^3 + 4*b*c^3) := by
   have h11 : (11 : R) = 0 := by exact_mod_cast CharP.cast_eq_zero R 11
-  -- (Σ M_r R_r) − P = 11 · Q  as an exact integer-coefficient identity.
-  have key :
-      ((10*b*c*e + 10*b^3 + 4*a^2*c) * (4*a^3*c + 2*a*b*c*e + 4*a*b^3 + 4*d*e^3 + c*d^2*e + 6*b^2*d^2)
-        + (4*d^2*e + 10*a*b*e + 10*a^3) * (4*a^3*d + 6*a^2*c^2 + 2*a*b*d*e + 4*d^3*e + b*c^2*e + 4*b^3*c)
-        + (10*c^3 + 4*a*e^2 + 10*a*c*d) * (4*a*e^3 + 2*a*c*d*e + a*b^2*d + 4*c^3*e + 4*b*d^3 + 6*b^2*c^2)
-        + (10*e^3 + 10*c*d*e + 4*b^2*d) * (6*a^2*e^2 + a^2*c*d + 4*a*c^3 + 4*b*e^3 + 2*b*c*d*e + 4*b^3*d)
-        + (10*d^3 + 4*b*c^2 + 10*a*b*d) * (4*a^3*e + a*b*e^2 + 2*a*b*c*d + 6*d^2*e^2 + 4*c*d^3 + 4*b*c^3))
-      - (7*a^6*d + 10*a^5*c^2 + a^4*b*d*e + 8*a^3*d^3*e + 2*a^3*b*c^2*e + 8*a^3*b^3*c
-          + 10*a^2*e^5 + 2*a^2*c*d*e^3 + 3*a^2*c^2*d^2*e + 3*a^2*b^2*d*e^2 + 3*a^2*b^2*c*d^2
-          + 8*a*c^3*e^3 + a*c^4*d*e + 2*a*b*d^3*e^2 + a*b*c*d^4 + 3*a*b^2*c^2*e^2
-          + 2*a*b^2*c^3*d + a*b^4*c*e + 7*a*b^6 + 10*d^5*e^2 + 7*c*d^6 + 7*c^6*e + 7*b*e^6
-          + b*c*d*e^4 + 3*b*c^2*d^2*e^2 + 8*b*c^3*d^3 + 10*b^2*c^5 + 8*b^3*d*e^3
-          + 2*b^3*c*d^2*e + 10*b^5*d^2)
-      = 11 * (6*d^5*e^2 + 3*c*d^6 + 3*c^6*e + 3*b*e^6 + 9*b*c*d*e^4 + 5*b*c^2*d^2*e^2
+  -- Certificate: `(Σ M_r R_r) − P = 11 · Q` exactly over `ℤ`, and `11 = 0` in `R`.
+  linear_combination (-(6*d^5*e^2 + 3*c*d^6 + 3*c^6*e + 3*b*e^6 + 9*b*c*d*e^4 + 5*b*c^2*d^2*e^2
           + 8*b*c^3*d^3 + 6*b^2*c^5 + 8*b^3*d*e^3 + 12*b^3*c*d^2*e + 6*b^5*d^2 + 8*a*c^3*e^3
           + 9*a*c^4*d*e + 12*a*b*d^3*e^2 + 9*a*b*c*d^4 + 5*a*b^2*c^2*e^2 + 12*a*b^2*c^3*d
           + 9*a*b^4*c*e + 3*a*b^6 + 6*a^2*e^5 + 12*a^2*c*d*e^3 + 5*a^2*c^2*d^2*e
           + 5*a^2*b^2*d*e^2 + 5*a^2*b^2*c*d^2 + 8*a^3*d^3*e + 12*a^3*b*c^2*e + 8*a^3*b^3*c
-          + 9*a^4*b*d*e + 6*a^5*c^2 + 3*a^6*d) := by
-    ring
-  rw [h11, zero_mul] at key
-  -- key : RHS − P = 0  ⟹  P = RHS
-  exact (sub_eq_zero.mp key).symm
+          + 9*a^4*b*d*e + 6*a^5*c^2 + 3*a^6*d)) * h11
 
 end HirschhornComb
 end Pending

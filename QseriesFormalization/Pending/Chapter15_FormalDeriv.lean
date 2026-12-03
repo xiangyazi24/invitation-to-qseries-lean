@@ -1,4 +1,5 @@
 import Mathlib.RingTheory.PowerSeries.Derivative
+import Mathlib.RingTheory.PowerSeries.Inverse
 
 /-!
 # Chapter 15 formal logarithmic derivative infrastructure

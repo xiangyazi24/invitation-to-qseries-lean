@@ -328,9 +328,9 @@ private theorem constQFactorPS_fifth_product {ζ : ℂ} (hζ : IsPrimitiveRoot �
         ∏ j : Fin 5, constQFactorPS (ζ ^ (j : ℕ)) n := by
     norm_num [Fin.prod_univ_five]
   rw [horder, hfin]
-  rw [apFactorPS]
-  congr 1
-  ring
+  -- match the exponent syntactically; `congr 1` would first try (and fail) to close
+  -- `X ^ (5 * (n + 1)) = X ^ (5 + 5 * n)` by unfolding power-series multiplication
+  rw [apFactorPS, show 5 * (n + 1) = 5 + 5 * n by ring]
 
 private theorem constQPochInfPS_fifth_product {ζ : ℂ} (hζ : IsPrimitiveRoot ζ 5) :
     constQPochInfPS 1 * constQPochInfPS ζ * constQPochInfPS (ζ ^ 2) *
@@ -579,7 +579,7 @@ theorem E5_zero_mul_section83B_eq_expand_twentyfive_mul_section83A
   have hquad : A^2 - PowerSeries.X * A * B - PowerSeries.X^2 * B^2 = E * F := by
     simpa [A, B, E, F] using section83_quadratic_product hζ
   have hE1 : E1 = -PowerSeries.X * W := by
-    simpa [E1, W] using E5_one_eq_neg_X_mul_expand_twentyfive_qPochInfPS ℂ
+    exact E5_one_eq_neg_X_mul_expand_twentyfive_qPochInfPS ℂ
   have hdissect : E = E0 - PowerSeries.X * W + E2 := by
     calc
       E = E0 + E1 + E2 := by
@@ -922,7 +922,7 @@ private theorem E5_two_mul_section83A_eq_neg_X_sq_expand_twentyfive_mul_section8
     simpa [E0, A, B, W] using
       E5_zero_mul_section83B_eq_expand_twentyfive_mul_section83A hζ
   have hE1 : E1 = -PowerSeries.X * W := by
-    simpa [E1, W] using E5_one_eq_neg_X_mul_expand_twentyfive_qPochInfPS ℂ
+    exact E5_one_eq_neg_X_mul_expand_twentyfive_qPochInfPS ℂ
   have h02 : E0 * E2 = -PowerSeries.X^2 * W^2 := by
     calc
       E0 * E2 = -E1^2 := by
@@ -984,7 +984,7 @@ private theorem E_mul_rr_den_product_eq {ζ : ℂ} (hζ : IsPrimitiveRoot ζ 5) 
       simpa [hWexp, mul_comm, mul_left_comm, mul_assoc] using hE2raw
     exact hW_unit.mul_right_inj.mp hmul
   have hE1 : E1 = -PowerSeries.X * W := by
-    simpa [E1, W] using E5_one_eq_neg_X_mul_expand_twentyfive_qPochInfPS ℂ
+    exact E5_one_eq_neg_X_mul_expand_twentyfive_qPochInfPS ℂ
   have hdissect : qPochInfPS ℂ = E0 - PowerSeries.X * W + E2 := by
     calc
       qPochInfPS ℂ = E0 + E1 + E2 := by

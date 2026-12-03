@@ -203,7 +203,7 @@ theorem pentagonalProduct014PS_eq_pentagonal014SeriesPS_int :
           pentagonalProduct014PS_eq_pentagonal014SeriesPS_complex
       _ = PowerSeries.map (Int.castRingHom ℂ) (pentagonal014SeriesPS ℤ) :=
           (map_pentagonal014SeriesPS_int ℂ).symm)
-  exact Int.cast_injective (by simpa [PowerSeries.coeff_map] using h)
+  exact (Int.cast_injective : Function.Injective ((↑) : ℤ → ℂ)) (by simpa [PowerSeries.coeff_map] using h)
 
 /-- Integral form of `(q^2,q^3,q^5;q^5)_∞ = ∑ (-1)^k q^((5k^2-k)/2)`. -/
 theorem pentagonalProduct023PS_eq_pentagonal023SeriesPS_int :
@@ -217,7 +217,7 @@ theorem pentagonalProduct023PS_eq_pentagonal023SeriesPS_int :
           pentagonalProduct023PS_eq_pentagonal023SeriesPS_complex
       _ = PowerSeries.map (Int.castRingHom ℂ) (pentagonal023SeriesPS ℤ) :=
           (map_pentagonal023SeriesPS_int ℂ).symm)
-  exact Int.cast_injective (by simpa [PowerSeries.coeff_map] using h)
+  exact (Int.cast_injective : Function.Injective ((↑) : ℤ → ℂ)) (by simpa [PowerSeries.coeff_map] using h)
 
 /-- Mod-5 form of `(q,q^4,q^5;q^5)_∞ = ∑ (-1)^k q^((5k^2-3k)/2)`. -/
 theorem pentagonalProduct014PS_eq_pentagonal014SeriesPS_zmod5 :

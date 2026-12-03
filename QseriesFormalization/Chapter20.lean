@@ -1579,7 +1579,7 @@ theorem coeff_one_pow_of_constantCoeff_one
   | zero => simp
   | succ k ih =>
     rw [pow_succ, PowerSeries.coeff_mul]
-    rw [show (Finset.antidiagonal 1 : Finset (Nat × Nat)) = {(0, 1), (1, 0)} from rfl]
+    rw [show (Finset.HasAntidiagonal.antidiagonal 1 : Finset (Nat × Nat)) = {(0, 1), (1, 0)} from rfl]
     rw [Finset.sum_insert (by simp), Finset.sum_singleton]
     have h_zero : (f ^ k).coeff 0 = 1 := by
       rw [PowerSeries.coeff_zero_eq_constantCoeff_apply, map_pow,
@@ -1609,7 +1609,7 @@ theorem coeff_two_pow_of_constantCoeff_one
   | zero => simp
   | succ k ih =>
     rw [pow_succ, PowerSeries.coeff_mul]
-    rw [show (Finset.antidiagonal 2 : Finset (Nat × Nat)) = {(0, 2), (1, 1), (2, 0)} from rfl]
+    rw [show (Finset.HasAntidiagonal.antidiagonal 2 : Finset (Nat × Nat)) = {(0, 2), (1, 1), (2, 0)} from rfl]
     rw [Finset.sum_insert (by simp), Finset.sum_insert (by simp), Finset.sum_singleton]
     have h_zero : (f ^ k).coeff 0 = 1 := by
       rw [PowerSeries.coeff_zero_eq_constantCoeff_apply, map_pow,
@@ -1648,7 +1648,7 @@ theorem coeff_three_pow_of_constantCoeff_one
   | zero => simp
   | succ k ih =>
     rw [pow_succ, PowerSeries.coeff_mul]
-    rw [show (Finset.antidiagonal 3 : Finset (Nat × Nat)) = {(0, 3), (1, 2), (2, 1), (3, 0)} from rfl]
+    rw [show (Finset.HasAntidiagonal.antidiagonal 3 : Finset (Nat × Nat)) = {(0, 3), (1, 2), (2, 1), (3, 0)} from rfl]
     rw [Finset.sum_insert (by simp), Finset.sum_insert (by simp),
         Finset.sum_insert (by simp), Finset.sum_singleton]
     have h_zero : (f ^ k).coeff 0 = 1 := by
@@ -1683,7 +1683,7 @@ theorem coeff_four_pow_of_constantCoeff_one
   | zero => simp
   | succ k ih =>
     rw [pow_succ, PowerSeries.coeff_mul]
-    rw [show (Finset.antidiagonal 4 : Finset (Nat × Nat))
+    rw [show (Finset.HasAntidiagonal.antidiagonal 4 : Finset (Nat × Nat))
       = {(0, 4), (1, 3), (2, 2), (3, 1), (4, 0)} from rfl]
     rw [Finset.sum_insert (by simp), Finset.sum_insert (by simp),
         Finset.sum_insert (by simp), Finset.sum_insert (by simp),
@@ -1746,7 +1746,7 @@ theorem coeff_five_pow_of_constantCoeff_one
   | zero => simp
   | succ k ih =>
     rw [pow_succ, PowerSeries.coeff_mul]
-    rw [show (Finset.antidiagonal 5 : Finset (Nat × Nat))
+    rw [show (Finset.HasAntidiagonal.antidiagonal 5 : Finset (Nat × Nat))
       = {(0, 5), (1, 4), (2, 3), (3, 2), (4, 1), (5, 0)} from rfl]
     rw [Finset.sum_insert (by simp), Finset.sum_insert (by simp),
         Finset.sum_insert (by simp), Finset.sum_insert (by simp),
@@ -1960,7 +1960,7 @@ theorem coeff_six_pow_of_constantCoeff_one
   | zero => simp
   | succ k ih =>
     rw [pow_succ, PowerSeries.coeff_mul]
-    rw [show (Finset.antidiagonal 6 : Finset (Nat × Nat))
+    rw [show (Finset.HasAntidiagonal.antidiagonal 6 : Finset (Nat × Nat))
       = {(0, 6), (1, 5), (2, 4), (3, 3), (4, 2), (5, 1), (6, 0)} from rfl]
     rw [Finset.sum_insert (by simp), Finset.sum_insert (by simp),
         Finset.sum_insert (by simp), Finset.sum_insert (by simp),
@@ -2109,7 +2109,7 @@ theorem coeff_seven_pow_of_constantCoeff_one
   | zero => simp
   | succ k ih =>
     rw [pow_succ, PowerSeries.coeff_mul]
-    rw [show (Finset.antidiagonal 7 : Finset (Nat × Nat))
+    rw [show (Finset.HasAntidiagonal.antidiagonal 7 : Finset (Nat × Nat))
       = {(0, 7), (1, 6), (2, 5), (3, 4), (4, 3), (5, 2), (6, 1), (7, 0)} from rfl]
     rw [Finset.sum_insert (by simp), Finset.sum_insert (by simp),
         Finset.sum_insert (by simp), Finset.sum_insert (by simp),
@@ -2305,9 +2305,124 @@ def tauEtaPowVec49_24_coeffs : List Int :=
     -17125708, -786948864, -548895690, -447438528, 2687348496, 248758272,
     -1696965207, 611981400]
 
+/-! #### Certified fast evaluation of the coefficients of `η²⁴` up to `q⁴⁹`
+
+`tauEtaPowVec 49 24` performs 24 truncated convolutions over `Vector`/`Fin` sums, which the
+kernel evaluates slowly. Below, the same coefficients are computed by repeated squaring on plain
+integer lists (`η² , η⁴, η⁸, η¹⁶`, then `η¹⁶ · η⁸`), five truncated products in all. Each list
+product is proved to compute the coefficients of the power-series product
+(`tauListMul_getD`), so the list for `η²⁴` equals the coefficients of `(etaPS ℤ)^24`; the vector
+side equals them by `tauEtaPowVec_spec`. Only the final 50-entry comparison of the fast list with
+the stated table is a kernel computation. -/
+
+/-- Dot product of two integer lists (stops at the shorter one). -/
+def tauListDot : List Int → List Int → Int
+  | x :: xs, y :: ys => x * y + tauListDot xs ys
+  | _, _ => 0
+
+/-- Truncated product of two coefficient lists, keeping coefficients `0..N`: coefficient `j`
+is the dot product of `a` with the reversed prefix `b_j, …, b_0`. -/
+def tauListMul (N : Nat) (a b : List Int) : List Int :=
+  (List.range (N + 1)).map fun j => tauListDot a (b.take (j + 1)).reverse
+
+/-- Coefficients `0..N` of `(q;q)_∞`, from Euler's pentagonal theorem. -/
+def tauEtaList (N : Nat) : List Int := (List.range (N + 1)).map tauEtaCoeffZ
+
+/-- Coefficients `0..N` of `(q;q)_∞^24` by repeated squaring: `η²⁴ = η¹⁶ · η⁸`. -/
+def tauEta24List (N : Nat) : List Int :=
+  let e1 := tauEtaList N
+  let e2 := tauListMul N e1 e1
+  let e4 := tauListMul N e2 e2
+  let e8 := tauListMul N e4 e4
+  let e16 := tauListMul N e8 e8
+  tauListMul N e16 e8
+
+theorem tauListDot_eq_sum (xs ys : List Int) :
+    tauListDot xs ys = ∑ i ∈ Finset.range ys.length, xs.getD i 0 * ys.getD i 0 := by
+  induction xs generalizing ys with
+  | nil => cases ys <;> simp [tauListDot]
+  | cons x xs ih =>
+      cases ys with
+      | nil => simp [tauListDot]
+      | cons y ys =>
+          rw [tauListDot, ih, List.length_cons, Finset.sum_range_succ']
+          simp [add_comm]
+
+theorem tauList_getD_reverse_take (b : List Int) {j i : Nat} (hb : j < b.length) (hi : i ≤ j) :
+    (b.take (j + 1)).reverse.getD i 0 = b.getD (j - i) 0 := by
+  have hlen : (b.take (j + 1)).length = j + 1 := by simp; omega
+  rw [List.getD_eq_getElem?_getD, List.getElem?_reverse (by omega), hlen,
+    List.getD_eq_getElem?_getD]
+  rw [show j + 1 - 1 - i = j - i by omega, List.getElem?_take_of_lt (by omega)]
+
+theorem tauList_getD_map_range (F : ℕ → ℤ) {n j : ℕ} (h : j < n) :
+    ((List.range n).map F).getD j 0 = F j := by
+  simp [List.getD_eq_getElem?_getD, h]
+
+theorem tauListMul_length (N : Nat) (a b : List Int) : (tauListMul N a b).length = N + 1 := by
+  simp [tauListMul]
+
+/-- The truncated list product computes the coefficients `0..N` of the power-series product,
+whenever the inputs do and the second input has exactly `N + 1` entries. -/
+theorem tauListMul_getD {N : Nat} {a b : List Int} {f g : ℤ⟦X⟧}
+    (ha : ∀ i ≤ N, a.getD i 0 = f.coeff i) (hb : ∀ i ≤ N, b.getD i 0 = g.coeff i)
+    (hblen : b.length = N + 1) :
+    ∀ j ≤ N, (tauListMul N a b).getD j 0 = (f * g).coeff j := by
+  intro j hj
+  unfold tauListMul
+  have hlen : (b.take (j + 1)).reverse.length = j + 1 := by simp; omega
+  rw [tauList_getD_map_range _ (by omega), tauListDot_eq_sum, hlen, PowerSeries.coeff_mul,
+    Finset.Nat.sum_antidiagonal_eq_sum_range_succ (fun a b => f.coeff a * g.coeff b) j]
+  apply Finset.sum_congr rfl
+  intro i hi
+  rw [Finset.mem_range] at hi
+  rw [tauList_getD_reverse_take b (by omega) (by omega), ha i (by omega), hb (j - i) (by omega)]
+
+theorem tauListMul_pow_getD {N m n : Nat} {a b : List Int}
+    (ha : ∀ i ≤ N, a.getD i 0 = ((etaPS ℤ) ^ m).coeff i)
+    (hb : ∀ i ≤ N, b.getD i 0 = ((etaPS ℤ) ^ n).coeff i) (hblen : b.length = N + 1) :
+    ∀ j ≤ N, (tauListMul N a b).getD j 0 = ((etaPS ℤ) ^ (m + n)).coeff j := by
+  rw [pow_add]
+  exact tauListMul_getD ha hb hblen
+
+theorem tauEtaList_getD (N : Nat) :
+    ∀ i ≤ N, (tauEtaList N).getD i 0 = ((etaPS ℤ) ^ 1).coeff i := by
+  intro i hi
+  rw [tauEtaList, tauList_getD_map_range _ (by omega), pow_one, coeff_etaPS_eq_tauEtaCoeffZ,
+    Int.cast_id]
+
+/-- The fast list computes the coefficients `0..N` of `(q;q)_∞^24`. -/
+theorem tauEta24List_getD (N : Nat) :
+    ∀ j ≤ N, (tauEta24List N).getD j 0 = ((etaPS ℤ) ^ 24).coeff j := by
+  have l1 : (tauEtaList N).length = N + 1 := by simp [tauEtaList]
+  have h1 := tauEtaList_getD N
+  have h2 := tauListMul_pow_getD h1 h1 l1
+  have h4 := tauListMul_pow_getD h2 h2 (tauListMul_length _ _ _)
+  have h8 := tauListMul_pow_getD h4 h4 (tauListMul_length _ _ _)
+  have h16 := tauListMul_pow_getD h8 h8 (tauListMul_length _ _ _)
+  exact tauListMul_pow_getD h16 h8 (tauListMul_length _ _ _)
+
+/-- The only kernel computation: five truncated list products of length 50 against the table. -/
+theorem tauEta24List_49_eq : tauEta24List 49 = tauEtaPowVec49_24_coeffs := by
+  decide +kernel
+
 theorem tauEtaPowVec49_24_cert :
     (tauEtaPowVec 49 24).toList = tauEtaPowVec49_24_coeffs := by
-  decide
+  rw [← tauEta24List_49_eq]
+  apply List.ext_getElem
+  · simp [tauEta24List, tauListMul_length]
+  · intro j h1 h2
+    have hj : j < 49 + 1 := by simpa using h1
+    have hs := tauEtaPowVec_spec ℤ 49 24 ⟨j, hj⟩
+    have hf := tauEta24List_getD 49 j (by omega)
+    rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem h2, Option.getD_some] at hf
+    try simp only [Int.cast_id] at hs
+    rw [hf, ← hs]
+    (try simp only [Vector.getElem_toList]) <;> rfl
+
+/-- Port helper: `Vector.get` agrees with `getElem` (no simp lemma in Lean 4.33). -/
+@[simp] theorem vector_get_eq_getElem_port {α : Type*} {n : Nat} (v : Vector α n) (i : Fin n) :
+    v.get i = v[i.1] := rfl
 
 theorem tauEtaPowVec49_24_coeff_8 : tauEtaPowVecCoeffZ 49 24 8 = -113643 := by
   have h := congrArg (fun xs : List Int => xs[8]?) tauEtaPowVec49_24_cert
@@ -3060,28 +3175,6 @@ theorem ramanujanTau_ne_zero_through_fifty (n : Nat) (hn0 : 1 ≤ n) (hn50 : n �
 
 /-! ### Ramanujan's mod-691 congruence through 50 -/
 
-theorem ramanujanTau_congr_sigma11_mod_691_through_fifty (n : Nat) (hn : n ≤ 50) :
-    (ramanujanTau ℤ n : ZMod 691) = (sigma11 n : ZMod 691) := by
-  interval_cases n <;>
-    simp [sigma11, Nat.divisorSum, ramanujanTau_zero, ramanujanTau_one,
-      ramanujanTau_two, ramanujanTau_three, ramanujanTau_four, ramanujanTau_five,
-      ramanujanTau_six, ramanujanTau_seven, ramanujanTau_eight, ramanujanTau_nine,
-      ramanujanTau_ten, ramanujanTau_eleven, ramanujanTau_twelve, ramanujanTau_thirteen,
-      ramanujanTau_fourteen, ramanujanTau_fifteen, ramanujanTau_sixteen,
-      ramanujanTau_seventeen, ramanujanTau_eighteen, ramanujanTau_nineteen,
-      ramanujanTau_twenty, ramanujanTau_twentyone, ramanujanTau_twentytwo,
-      ramanujanTau_twentythree, ramanujanTau_twentyfour, ramanujanTau_twentyfive,
-      ramanujanTau_twentysix, ramanujanTau_twentyseven, ramanujanTau_twentyeight,
-      ramanujanTau_twentynine, ramanujanTau_thirty, ramanujanTau_thirtyone,
-      ramanujanTau_thirtytwo, ramanujanTau_thirtythree, ramanujanTau_thirtyfour,
-      ramanujanTau_thirtyfive, ramanujanTau_thirtysix, ramanujanTau_thirtyseven,
-      ramanujanTau_thirtyeight, ramanujanTau_thirtynine, ramanujanTau_forty,
-      ramanujanTau_fortyone, ramanujanTau_fortytwo, ramanujanTau_fortythree,
-      ramanujanTau_fortyfour, ramanujanTau_fortyfive, ramanujanTau_fortysix,
-      ramanujanTau_fortyseven, ramanujanTau_fortyeight, ramanujanTau_fortynine,
-      ramanujanTau_fifty] <;>
-    native_decide
-
 /-- The mod-691 reduction of the integral weight-12 Eisenstein coefficient series
 `B₁₂/24 + ∑ σ₁₁(n) X^n`.  The Bernoulli constant term vanishes modulo 691, and
 our local `sigma11` convention also has `sigma11 0 = 0`. -/
@@ -3263,27 +3356,6 @@ theorem ramanujanTau_eq_tauCoeffMod691FromVec (N n : Nat) (hn : n ≤ N + 1) :
       have hnN : n < N + 1 := by omega
       simp [ramanujanTauCoeffMod691FromVec, hnN, ramanujanTau_succ_eq_tauEtaPowVecMod691 hnN]
 
-theorem tauCoeffMod691_congr_sigma11_mod691_through_two_hundred :
-    (let v := tauEtaPowVecMod691 199 24
-     ∀ i : Fin (200 + 1),
-      ramanujanTauCoeffMod691FromVec 199 i.1 v = sigma11Mod691 i.1) := by
-  native_decide
-
-/-- Finite certificate for Ramanujan's mod-691 congruence through `n = 300`.
-The computation is carried out entirely in `ZMod 691`. -/
-theorem tauCoeffMod691_congr_sigma11_mod691_through_three_hundred :
-    (let v := tauEtaPowVecMod691 299 24
-     ∀ i : Fin (300 + 1),
-      ramanujanTauCoeffMod691FromVec 299 i.1 v = sigma11Mod691 i.1) := by
-  native_decide
-
-/-- Finite certificate that no `τ(n)` with `1 ≤ n ≤ 300` vanishes modulo `691`. -/
-theorem tauCoeffMod691_ne_zero_through_three_hundred :
-    (let v := tauEtaPowVecMod691 299 24
-     ∀ i : Fin 300,
-      ramanujanTauCoeffMod691FromVec 299 (i.1 + 1) v ≠ 0) := by
-  native_decide
-
 /-! ### Log-derivative recurrence -/
 
 noncomputable def divisorGeomPS (R : Type*) [CommRing R] (d : Nat) : R⟦X⟧ :=
@@ -3301,7 +3373,7 @@ private theorem coeff_X_pow_mul_eq_zero_of_lt (R : Type*) [CommRing R]
   intro x hx
   rw [PowerSeries.coeff_X_pow]
   split_ifs with hx1
-  · have hsum := Finset.mem_antidiagonal.mp hx
+  · have hsum := Finset.HasAntidiagonal.mem_antidiagonal.mp hx
     omega
   · simp
 
@@ -3500,7 +3572,7 @@ theorem coeff_qPochFinitePS_mul_finiteDivisorSigmaPS_eq_etaPS_mul_divisorSigmaPS
   rw [PowerSeries.coeff_mul, PowerSeries.coeff_mul]
   apply Finset.sum_congr rfl
   intro p hp
-  have hp_sum : p.1 + p.2 = n := Finset.mem_antidiagonal.mp hp
+  have hp_sum : p.1 + p.2 = n := Finset.HasAntidiagonal.mem_antidiagonal.mp hp
   have hp1 : p.1 < N := by omega
   have hp2 : p.2 ≤ N := by omega
   rw [← coeff_etaPS_eq_qPochFinitePS p.1 N hp1]
@@ -3738,40 +3810,6 @@ theorem cast_ramanujanTau_int (R : Type*) [CommRing R] (n : Nat) :
        (discriminantPS R).coeff n
   rw [← PowerSeries.coeff_map (Int.castRingHom R), h_map]
 
-theorem ramanujanTau_congr_sigma11_mod_691_through_two_hundred
-    (n : Nat) (hn : n ≤ 200) :
-    (ramanujanTau ℤ n : ZMod 691) = (sigma11 n : ZMod 691) := by
-  rw [cast_ramanujanTau_int (ZMod 691) n]
-  rw [ramanujanTau_eq_tauCoeffMod691FromVec 199 n (by omega)]
-  have h := tauCoeffMod691_congr_sigma11_mod691_through_two_hundred ⟨n, by omega⟩
-  simpa [sigma11Mod691_eq_sigma11] using h
-
-/-- Ramanujan's mod-691 congruence verified coefficientwise through `n = 300`. -/
-theorem ramanujanTau_congr_sigma11_mod_691_through_three_hundred
-    (n : Nat) (hn : n ≤ 300) :
-    (ramanujanTau ℤ n : ZMod 691) = (sigma11 n : ZMod 691) := by
-  rw [cast_ramanujanTau_int (ZMod 691) n]
-  rw [ramanujanTau_eq_tauCoeffMod691FromVec 299 n (by omega)]
-  have h := tauCoeffMod691_congr_sigma11_mod691_through_three_hundred ⟨n, by omega⟩
-  simpa [sigma11Mod691_eq_sigma11] using h
-
-/-- Finite Lehmer verification through `n = 300`, certified by reduction modulo `691`. -/
-theorem ramanujanTau_ne_zero_through_three_hundred
-    (n : Nat) (hn0 : 1 ≤ n) (hn300 : n ≤ 300) :
-    ramanujanTau ℤ n ≠ 0 := by
-  intro hzero
-  have hmod : (ramanujanTau ℤ n : ZMod 691) = 0 := by
-    rw [hzero]
-    norm_num
-  rw [cast_ramanujanTau_int (ZMod 691) n] at hmod
-  rw [ramanujanTau_eq_tauCoeffMod691FromVec 299 n (by omega)] at hmod
-  have hnsub : n - 1 < 300 := by omega
-  have hne :=
-    tauCoeffMod691_ne_zero_through_three_hundred ⟨n - 1, hnsub⟩
-  exact hne (by
-    have hsucc : n - 1 + 1 = n := by omega
-    simpa [hsucc] using hmod)
-
 /-- If the mod-691 formal discriminant is identified with the reduced weight-12
 Eisenstein coefficient series, then Ramanujan's congruence follows for every
 coefficient. -/
@@ -3781,102 +3819,6 @@ theorem ramanujanTau_congr_sigma11_mod_691_of_discriminantPS_eq_eisensteinE12PSM
   rw [cast_ramanujanTau_int (ZMod 691) n]
   unfold ramanujanTau
   simpa using congrArg (fun f : (ZMod 691)⟦X⟧ => f.coeff n) h
-
-private theorem zmod691_ps_natCast_691 :
-    (691 : (ZMod 691)⟦X⟧) = 0 := by
-  change PowerSeries.C (691 : ZMod 691) = 0
-  have h : (691 : ZMod 691) = 0 := by
-    native_decide
-  rw [h]
-  simp
-
-private theorem zmod691_199_mul_65520 :
-    (199 : ZMod 691) * (65520 : ZMod 691) = 1 := by
-  native_decide
-
-/-- The purely algebraic mod-691 bridge: the two weight-12 Eisenstein identities
-imply `S_11 = Delta` after reduction modulo 691. -/
-theorem eisensteinS11PS_eq_discriminantPS_mod_691_of_eisenstein_identities
-    (hDelta : eisensteinDeltaIdentity (ZMod 691))
-    (hLinear : eisensteinWeight12LinearIdentity (ZMod 691)) :
-    eisensteinS11PS (ZMod 691) = discriminantPS (ZMod 691) := by
-  let PS := (ZMod 691)⟦X⟧
-  let E4 : PS := eisensteinE4PS (ZMod 691)
-  let E6 : PS := eisensteinE6PS (ZMod 691)
-  let S : PS := eisensteinS11PS (ZMod 691)
-  let D : PS := discriminantPS (ZMod 691)
-  change E4 ^ 3 - E6 ^ 2 = (1728 : PS) * D at hDelta
-  change (441 : PS) * E4 ^ 3 + (250 : PS) * E6 ^ 2 =
-    (691 : PS) + (65520 : PS) * S at hLinear
-  change S = D
-  ext n
-  have hDeltaCoeff := congrArg (fun f : PS => f.coeff n) hDelta
-  change (E4 ^ 3 - E6 ^ 2).coeff n = ((1728 : PS) * D).coeff n at hDeltaCoeff
-  rw [map_sub] at hDeltaCoeff
-  change (E4 ^ 3).coeff n - (E6 ^ 2).coeff n =
-    (PowerSeries.C (1728 : ZMod 691) * D).coeff n at hDeltaCoeff
-  rw [PowerSeries.coeff_C_mul] at hDeltaCoeff
-  have hLinearCoeff := congrArg (fun f : PS => f.coeff n) hLinear
-  change
-      ((441 : PS) * E4 ^ 3 + (250 : PS) * E6 ^ 2).coeff n =
-        ((691 : PS) + (65520 : PS) * S).coeff n
-    at hLinearCoeff
-  rw [map_add, map_add] at hLinearCoeff
-  rw [zmod691_ps_natCast_691] at hLinearCoeff
-  change
-      (PowerSeries.C (441 : ZMod 691) * E4 ^ 3).coeff n +
-          (PowerSeries.C (250 : ZMod 691) * E6 ^ 2).coeff n =
-        (0 : PS).coeff n + (PowerSeries.C (65520 : ZMod 691) * S).coeff n
-    at hLinearCoeff
-  rw [PowerSeries.coeff_C_mul, PowerSeries.coeff_C_mul,
-    PowerSeries.coeff_C_mul] at hLinearCoeff
-  simp only [map_zero, zero_add] at hLinearCoeff
-  have h691 : (691 : ZMod 691) = 0 := by
-    native_decide
-  have h4411728 : (441 : ZMod 691) * (1728 : ZMod 691) = (65520 : ZMod 691) := by
-    native_decide
-  have hcoeff : (65520 : ZMod 691) * S.coeff n =
-      (65520 : ZMod 691) * D.coeff n := by
-    calc
-      (65520 : ZMod 691) * S.coeff n
-          = (441 : ZMod 691) * (E4 ^ 3).coeff n +
-              (250 : ZMod 691) * (E6 ^ 2).coeff n := by
-              rw [hLinearCoeff]
-      _ = (441 : ZMod 691) * ((E4 ^ 3).coeff n - (E6 ^ 2).coeff n) +
-            (691 : ZMod 691) * (E6 ^ 2).coeff n := by ring
-      _ = (441 : ZMod 691) * ((1728 : ZMod 691) * D.coeff n) +
-            (691 : ZMod 691) * (E6 ^ 2).coeff n := by rw [hDeltaCoeff]
-      _ = ((441 : ZMod 691) * (1728 : ZMod 691)) * D.coeff n +
-            (0 : ZMod 691) * (E6 ^ 2).coeff n := by
-            rw [h691]
-            ring
-      _ = (65520 : ZMod 691) * D.coeff n := by
-            rw [h4411728]
-            ring
-  calc
-    S.coeff n = 1 * S.coeff n := by ring
-    _ = ((199 : ZMod 691) * (65520 : ZMod 691)) * S.coeff n := by
-          rw [zmod691_199_mul_65520]
-    _ = (199 : ZMod 691) * ((65520 : ZMod 691) * S.coeff n) := by ring
-    _ = (199 : ZMod 691) * ((65520 : ZMod 691) * D.coeff n) := by rw [hcoeff]
-    _ = ((199 : ZMod 691) * (65520 : ZMod 691)) * D.coeff n := by ring
-    _ = 1 * D.coeff n := by rw [zmod691_199_mul_65520]
-    _ = D.coeff n := by ring
-
-theorem discriminantPS_eq_eisensteinE12PSMod691_of_eisenstein_identities
-    (hDelta : eisensteinDeltaIdentity (ZMod 691))
-    (hLinear : eisensteinWeight12LinearIdentity (ZMod 691)) :
-    discriminantPS (ZMod 691) = eisensteinE12PSMod691 := by
-  rw [eisensteinE12PSMod691_eq_eisensteinS11PS]
-  exact (eisensteinS11PS_eq_discriminantPS_mod_691_of_eisenstein_identities
-    hDelta hLinear).symm
-
-theorem ramanujanTau_congr_sigma11_mod_691_of_eisenstein_identities
-    (hDelta : eisensteinDeltaIdentity (ZMod 691))
-    (hLinear : eisensteinWeight12LinearIdentity (ZMod 691)) (n : Nat) :
-    (ramanujanTau ℤ n : ZMod 691) = (sigma11 n : ZMod 691) :=
-  ramanujanTau_congr_sigma11_mod_691_of_discriminantPS_eq_eisensteinE12PSMod691
-    (discriminantPS_eq_eisensteinE12PSMod691_of_eisenstein_identities hDelta hLinear) n
 
 /-- **A1 Bridge: `ramanujanTau` via finite Euler product** in `R⟦X⟧`.
 

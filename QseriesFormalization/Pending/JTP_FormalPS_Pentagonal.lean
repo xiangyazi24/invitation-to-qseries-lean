@@ -128,12 +128,12 @@ def negOnePowInt (R : Type*) [CommRing R] (k : ℤ) : R :=
   (-1 : R) ^ k.natAbs
 
 /-- Coefficient of `X^n` in the first bilateral pentagonal AP series. -/
-def pentagonal014Coeff (R : Type*) [CommRing R] (n : ℕ) : R :=
+noncomputable def pentagonal014Coeff (R : Type*) [CommRing R] (n : ℕ) : R :=
   ∑ k ∈ Finset.Icc (-(n + 1 : ℤ)) (n + 1 : ℤ),
     if pentagonal014Exp k = n then negOnePowInt R k else 0
 
 /-- Coefficient of `X^n` in the second bilateral pentagonal AP series. -/
-def pentagonal023Coeff (R : Type*) [CommRing R] (n : ℕ) : R :=
+noncomputable def pentagonal023Coeff (R : Type*) [CommRing R] (n : ℕ) : R :=
   ∑ k ∈ Finset.Icc (-(n + 1 : ℤ)) (n + 1 : ℤ),
     if pentagonal023Exp k = n then negOnePowInt R k else 0
 
@@ -449,7 +449,7 @@ theorem hasSum_pentagonal014Coeff_mul_pow (q : ℂ) (hq : ‖q‖ < 1) :
       (pentagonal014ThetaNat q) := by
   unfold pentagonal014ThetaNat
   have h := (summable_pentagonal014ThetaTerm q hq).hasSum
-  convert h.tsum_fiberwise pentagonal014Exp using 1
+  convert h.tsum_fiberwise pentagonal014Exp using 1 <;> try rfl
   ext n
   exact (pentagonal014_fiber_tsum_eq_coeff_mul_pow q n).symm
 
@@ -458,7 +458,7 @@ theorem hasSum_pentagonal023Coeff_mul_pow (q : ℂ) (hq : ‖q‖ < 1) :
       (pentagonal023ThetaNat q) := by
   unfold pentagonal023ThetaNat
   have h := (summable_pentagonal023ThetaTerm q hq).hasSum
-  convert h.tsum_fiberwise pentagonal023Exp using 1
+  convert h.tsum_fiberwise pentagonal023Exp using 1 <;> try rfl
   ext n
   exact (pentagonal023_fiber_tsum_eq_coeff_mul_pow q n).symm
 
@@ -527,7 +527,7 @@ theorem hasFPowerSeriesOnBall_pentagonal014ThetaNat :
     have h2 : dist y (0 : ℂ) < 1 := Metric.mem_ball.mp h_ball
     rwa [dist_zero_right] at h2
   have h := hasSum_pentagonal014Coeff_mul_pow y hy_norm
-  convert h using 1
+  convert h using 1 <;> try rfl
   funext n
   rw [pentagonal014SeriesFMLS, FormalMultilinearSeries.ofScalars_apply_eq]
   rw [smul_eq_mul]
@@ -545,7 +545,7 @@ theorem hasFPowerSeriesOnBall_pentagonal023ThetaNat :
     have h2 : dist y (0 : ℂ) < 1 := Metric.mem_ball.mp h_ball
     rwa [dist_zero_right] at h2
   have h := hasSum_pentagonal023Coeff_mul_pow y hy_norm
-  convert h using 1
+  convert h using 1 <;> try rfl
   funext n
   rw [pentagonal023SeriesFMLS, FormalMultilinearSeries.ofScalars_apply_eq]
   rw [smul_eq_mul]
@@ -1190,7 +1190,7 @@ lemma summable_pentagonalProduct_bound_of_norm_lt_one_sixteenth
     apply summable_geometric_of_norm_lt_one
     rw [Real.norm_eq_abs, abs_of_nonneg (by positivity : 0 ≤ (8 : ℝ) * ‖q‖)]
     nlinarith [hq, norm_nonneg q]
-  convert hgeom.mul_left (8 : ℝ) using 1
+  convert hgeom.mul_left (8 : ℝ) using 1 <;> try rfl
   ext k
   rw [pow_succ, mul_pow]
   ring
@@ -1360,7 +1360,7 @@ theorem hasFPowerSeriesOnBall_pentagonal014ProductAnalytic_productCoeff_small :
     have hdist : dist y (0 : ℂ) < (1 / 16 : ℝ) := Metric.mem_ball.mp h_ball
     rwa [dist_zero_right] at hdist
   have h := hasSum_pentagonalProduct014PS_coeff_mul_pow_of_norm_lt_one_sixteenth y hy_norm
-  convert h using 1
+  convert h using 1 <;> try rfl
   funext n
   rw [pentagonal014ProductCoeffFMLS, FormalMultilinearSeries.ofScalars_apply_eq]
   rw [smul_eq_mul]
@@ -1382,7 +1382,7 @@ theorem hasFPowerSeriesOnBall_pentagonal023ProductAnalytic_productCoeff_small :
     have hdist : dist y (0 : ℂ) < (1 / 16 : ℝ) := Metric.mem_ball.mp h_ball
     rwa [dist_zero_right] at hdist
   have h := hasSum_pentagonalProduct023PS_coeff_mul_pow_of_norm_lt_one_sixteenth y hy_norm
-  convert h using 1
+  convert h using 1 <;> try rfl
   funext n
   rw [pentagonal023ProductCoeffFMLS, FormalMultilinearSeries.ofScalars_apply_eq]
   rw [smul_eq_mul]
