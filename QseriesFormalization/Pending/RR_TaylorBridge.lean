@@ -80,7 +80,7 @@ theorem hasFPowerSeriesOnBall_eulerPentagonalInfiniteProduct :
     QseriesFormalization.PartIV.Ch19.eulerPentagonalInfiniteProduct_eq_tsum_qPochInfPS_coeff
       y hy_norm
   rw [h_eval]
-  convert hsum.hasSum using 1
+  convert hsum.hasSum using 1 <;> try rfl
   funext n
   rw [qPochInfFMLS, FormalMultilinearSeries.ofScalars_apply_eq]
   rw [smul_eq_mul]
@@ -166,7 +166,7 @@ private lemma summable_norm_coeff_mul_of_summable_norm
   have hconvnorm := summable_norm_sum_mul_range_of_summable_norm hPnorm hQnorm
   refine hconvnorm.congr ?_
   intro n
-  dsimp [f, g]
+  try dsimp [f, g]
   congr 1
   rw [PowerSeries.coeff_mul, Finset.sum_mul]
   rw [Finset.Nat.sum_antidiagonal_eq_sum_range_succ
@@ -425,7 +425,7 @@ theorem hasFPowerSeriesAt_rrJTerm_one (n : ℕ) :
   have hz_norm : ‖z‖ < 1 := by
     simpa [Metric.mem_ball, dist_eq_norm] using hz
   have h := hasSum_map_rrGTermPS_coeff_mul_pow n z hz_norm
-  convert h using 1
+  convert h using 1 <;> try rfl
   ext k
   simp [rrGTermFMLS, smul_eq_mul, mul_comm]
 
@@ -746,7 +746,8 @@ private lemma hasFPowerSeriesAt_sum_rrJTerm_one (N : ℕ) :
       simpa using (hasFPowerSeriesAt_const (c := (0 : ℂ)) (e := (0 : ℂ)))
   | succ N ih =>
       have hN := hasFPowerSeriesAt_rrJTerm_one N
-      simpa [Finset.sum_range_succ, Pi.add_apply] using ih.add hN
+      simp only [Finset.sum_range_succ]
+      exact ih.add hN
 
 private lemma rrGPS_complex_coeff_eq_sum (k : ℕ) :
     (PowerSeries.map (algebraMap ℚ ℂ) rrGPS).coeff k =
@@ -773,7 +774,7 @@ theorem rrJInf_one_taylorCoeff_eq_rrGPS_coeff
       HasFPowerSeriesAt
         (fun q : ℂ => rrJInf 1 q - ∑ n ∈ Finset.range (k + 1), rrJTerm 1 q n)
         (p - P) 0 := by
-    simpa [Pi.sub_apply] using hp.sub hpartial
+    exact hp.sub hpartial
   have hzero :
       (p - P).coeff k = 0 :=
     coeff_eq_zero_of_isBigO_norm_pow hdiff
@@ -910,7 +911,7 @@ theorem hasFPowerSeriesAt_rrJTerm_q (n : ℕ) :
   have hz_norm : ‖z‖ < 1 := by
     simpa [Metric.mem_ball, dist_eq_norm] using hz
   have h := hasSum_map_rrHTermPS_coeff_mul_pow n z hz_norm
-  convert h using 1
+  convert h using 1 <;> try rfl
   ext k
   simp [rrHTermFMLS, smul_eq_mul, mul_comm]
 
@@ -1026,7 +1027,8 @@ private lemma hasFPowerSeriesAt_sum_rrJTerm_q (N : ℕ) :
       simpa using (hasFPowerSeriesAt_const (c := (0 : ℂ)) (e := (0 : ℂ)))
   | succ N ih =>
       have hN := hasFPowerSeriesAt_rrJTerm_q N
-      simpa [Finset.sum_range_succ, Pi.add_apply] using ih.add hN
+      simp only [Finset.sum_range_succ]
+      exact ih.add hN
 
 private lemma rrHPS_complex_coeff_eq_sum (k : ℕ) :
     (PowerSeries.map (algebraMap ℚ ℂ) rrHPS).coeff k =
@@ -1053,7 +1055,7 @@ theorem rrJInf_q_taylorCoeff_eq_rrHPS_coeff
       HasFPowerSeriesAt
         (fun q : ℂ => rrJInf q q - ∑ n ∈ Finset.range (k + 1), rrJTerm q q n)
         (p - P) 0 := by
-    simpa [Pi.sub_apply] using hp.sub hpartial
+    exact hp.sub hpartial
   have hzero :
       (p - P).coeff k = 0 :=
     coeff_eq_zero_of_isBigO_norm_pow hdiff

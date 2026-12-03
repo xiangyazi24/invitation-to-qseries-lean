@@ -69,13 +69,13 @@ noncomputable def eisensteinDiscriminantRHS : ℚ⟦X⟧ :=
     eisensteinE2PS.coeff 0 = 1 := by
   unfold eisensteinE2PS
   rw [map_sub, PowerSeries.coeff_one, PowerSeries.coeff_C_mul]
-  simp [coeff_zero_divisorSigmaPS]
+  simp [Nat.divisorSum]
 
 @[simp] theorem coeff_zero_eisensteinE4PS :
     eisensteinE4PS.coeff 0 = 1 := by
   unfold eisensteinE4PS
   rw [map_add, PowerSeries.coeff_one, PowerSeries.coeff_C_mul]
-  simp [coeff_zero_divisorSigmaPS]
+  simp [Nat.divisorSum]
 
 @[simp] theorem coeff_one_eisensteinE4PS :
     eisensteinE4PS.coeff 1 = 240 := by
@@ -87,7 +87,7 @@ noncomputable def eisensteinDiscriminantRHS : ℚ⟦X⟧ :=
     eisensteinE6PS.coeff 0 = 1 := by
   unfold eisensteinE6PS
   rw [map_sub, PowerSeries.coeff_one, PowerSeries.coeff_C_mul]
-  simp [coeff_zero_divisorSigmaPS]
+  simp [Nat.divisorSum]
 
 @[simp] theorem coeff_one_eisensteinE6PS :
     eisensteinE6PS.coeff 1 = -504 := by
