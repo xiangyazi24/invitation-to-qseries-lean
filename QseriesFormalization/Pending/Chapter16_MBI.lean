@@ -426,10 +426,10 @@ private theorem mbiEtaQuotientTaylorPS_mul_den :
         (fun z : ℂ => 5 * (eulerPentagonalInfiniteProduct (z^5))^5)
         (psFMLS ((5 : ℂ) • E5ps^5)) 0 := by
     have h := hE5pow5.const_smul (c := (5 : ℂ))
+    rw [psFMLS_smul] at h
     first
       | exact h
       | exact h.congr (Filter.Eventually.of_forall fun z => by simp [Pi.smul_apply, smul_eq_mul])
-      | simpa [Pi.smul_apply, smul_eq_mul, psFMLS_smul, E5ps] using h
   have hevent :
       (fun z : ℂ => mbiEtaQuotient z * (eulerPentagonalInfiniteProduct z)^6)
         =ᶠ[𝓝 (0 : ℂ)]
