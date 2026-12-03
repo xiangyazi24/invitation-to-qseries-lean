@@ -428,6 +428,7 @@ private theorem mbiEtaQuotientTaylorPS_mul_den :
     have h := hE5pow5.const_smul (c := (5 : ℂ))
     first
       | exact h
+      | exact h.congr (Filter.Eventually.of_forall fun z => by simp [Pi.smul_apply, smul_eq_mul])
       | simpa [Pi.smul_apply, smul_eq_mul, psFMLS_smul, E5ps] using h
   have hevent :
       (fun z : ℂ => mbiEtaQuotient z * (eulerPentagonalInfiniteProduct z)^6)
@@ -579,9 +580,10 @@ private theorem map_mbi_rhs_int (R : Type*) [CommRing R] :
       QseriesFormalization.PartIV.Ch19.map_partitionGenFun]
   change PowerSeries.map (Int.castRingHom R) ((5 : ℤ) • A) = (5 : R) • B
   rw [map_zsmul, hcore]
-  ext n
-  rw [PowerSeries.coeff_smul, PowerSeries.coeff_smul]
-  simp
+  first
+    | (simpa using (Int.cast_smul_eq_zsmul R (5 : ℤ) B).symm; done)
+    | (rw [← Int.cast_smul_eq_zsmul R (5 : ℤ) B]; norm_num; done)
+    | (ext n; simp [PowerSeries.coeff_smul]; done)
 
 private theorem most_beautiful_identity_formal_int :
     (PowerSeries.mk
