@@ -101,7 +101,7 @@ private lemma summable_norm_coeff_mul_of_summable_norm
   have hconvnorm := summable_norm_sum_mul_range_of_summable_norm hPnorm hQnorm
   refine hconvnorm.congr ?_
   intro n
-  dsimp [f, g]
+  try dsimp [f, g]
   congr 1
   rw [PowerSeries.coeff_mul, Finset.sum_mul]
   rw [Finset.Nat.sum_antidiagonal_eq_sum_range_succ
@@ -426,7 +426,9 @@ private theorem mbiEtaQuotientTaylorPS_mul_den :
         (fun z : ℂ => 5 * (eulerPentagonalInfiniteProduct (z^5))^5)
         (psFMLS ((5 : ℂ) • E5ps^5)) 0 := by
     have h := hE5pow5.const_smul (c := (5 : ℂ))
-    simpa [Pi.smul_apply, smul_eq_mul, psFMLS_smul, E5ps] using h
+    first
+      | exact h
+      | simpa [Pi.smul_apply, smul_eq_mul, psFMLS_smul, E5ps] using h
   have hevent :
       (fun z : ℂ => mbiEtaQuotient z * (eulerPentagonalInfiniteProduct z)^6)
         =ᶠ[𝓝 (0 : ℂ)]
@@ -578,7 +580,7 @@ private theorem map_mbi_rhs_int (R : Type*) [CommRing R] :
   change PowerSeries.map (Int.castRingHom R) ((5 : ℤ) • A) = (5 : R) • B
   rw [map_zsmul, hcore]
   ext n
-  rw [PowerSeries.coeff_smul]
+  rw [PowerSeries.coeff_smul, PowerSeries.coeff_smul]
   simp
 
 private theorem most_beautiful_identity_formal_int :
